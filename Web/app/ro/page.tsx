@@ -49,6 +49,9 @@ export default function RoPage() {
         {/* 2.5 Domestic, Commercial FRP/SS RO Plants & Machinery Pricing */}
         <RoCommercialPricing />
 
+        {/* 2.6 Streamlined Workflow (4-Step Process from Selection to Service) */}
+        <RoServiceProcess />
+
         {/* 4. Water Technology Explainer (Interactive Purification Flow) */}
         <WaterTechExplainer />
 
@@ -60,9 +63,6 @@ export default function RoPage() {
 
         {/* 7. Why Choose Prigo For Water Solutions (4 Trust Points) */}
         <WhyChoosePrigoWater />
-
-        {/* 8. RO Service Process (4-Step Workflow) */}
-        <RoServiceProcess />
 
         {/* 9. Customer Experiences & Reviews */}
         <RoCustomerReviews />

@@ -29,7 +29,6 @@ export default function RoCommercialPricing() {
   const [surveyModalOpen, setSurveyModalOpen] = useState(false);
   const [surveyProduct, setSurveyProduct] = useState("");
   const [surveyPrice, setSurveyPrice] = useState<number | null>(null);
-  const [surveyWaterSource, setSurveyWaterSource] = useState("Deep Borewell (TDS > 1000)");
   const [surveyName, setSurveyName] = useState("");
   const [surveyPhone, setSurveyPhone] = useState("");
   const [surveyAddress, setSurveyAddress] = useState("");
@@ -53,13 +52,12 @@ export default function RoCommercialPricing() {
       `• *Full Name:* ${surveyName.trim()}\n` +
       `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
       `• *Installation Address / City:* ${surveyAddress.trim()}\n` +
-      `• *Raw Water Source:* ${surveyWaterSource}\n` +
       `-----------------------------------------\n` +
       `*SELECTED MACHINERY:*\n` +
       `• *Equipment:* ${surveyProduct}\n` +
       (surveyPrice ? `• *Price:* Rs. ${surveyPrice.toLocaleString("en-IN")}/-\n` : "") +
       `-----------------------------------------\n` +
-      `Please schedule a site feasibility inspection & raw water TDS test.`
+      `Please schedule a site feasibility inspection & testing.`
     );
     if (typeof window !== "undefined") {
       window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
@@ -767,9 +765,8 @@ export default function RoCommercialPricing() {
                       `Customer: ${surveyName}\n` +
                       `Mobile: ${surveyPhone}\n` +
                       `Address: ${surveyAddress}\n` +
-                      `Product: ${surveyProduct}\n` +
-                      (surveyPrice ? `Price: Rs. ${surveyPrice.toLocaleString("en-IN")}/-\n` : "") +
-                      `Water Source: ${surveyWaterSource}`
+                      `Product: ${surveyProduct}` +
+                      (surveyPrice ? `\nPrice: Rs. ${surveyPrice.toLocaleString("en-IN")}/-` : "")
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -810,22 +807,6 @@ export default function RoCommercialPricing() {
                 </div>
 
                 <form onSubmit={handleSurveySubmit} className="space-y-4">
-                  <div>
-                    <label className="text-xs font-bold text-gray-700 block mb-1">
-                      Raw Water Source
-                    </label>
-                    <select
-                      value={surveyWaterSource}
-                      onChange={(e) => setSurveyWaterSource(e.target.value)}
-                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
-                    >
-                      <option value="Deep Borewell (TDS > 1000)">Deep Borewell (TDS &gt; 1000)</option>
-                      <option value="Groundwater / Shallow Tube-well">Groundwater / Shallow Tube-well</option>
-                      <option value="Municipal / Nagar Nigam Supply">Municipal / Nagar Nigam Supply</option>
-                      <option value="Industrial Hard / Saline Water">Industrial Hard / Saline Water</option>
-                    </select>
-                  </div>
-
                   <div>
                     <label className="text-xs font-bold text-gray-700 block mb-1">Full Name *</label>
                     <input

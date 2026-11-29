@@ -58,9 +58,6 @@ export default function RoQuotationGenerator() {
   // Survey Booking Modal State
   const [surveyModalOpen, setSurveyModalOpen] = useState<boolean>(false);
   const [surveySubmitted, setSurveySubmitted] = useState<boolean>(false);
-  const [surveyWaterSource, setSurveyWaterSource] = useState<string>(
-    "Deep Borewell (TDS > 1000)"
-  );
   const [surveyName, setSurveyName] = useState<string>("");
   const [surveyPhone, setSurveyPhone] = useState<string>("");
   const [surveyAddress, setSurveyAddress] = useState<string>("");
@@ -68,8 +65,7 @@ export default function RoQuotationGenerator() {
   const triggerDirectRoSurvey = (
     name: string,
     phone: string,
-    address: string,
-    waterSource: string = "Deep Borewell (TDS > 1000)"
+    address: string
   ) => {
     const text = encodeURIComponent(
       `*FREE RO & WATER TREATMENT MACHINERY SURVEY BOOKING*\n` +
@@ -80,7 +76,6 @@ export default function RoQuotationGenerator() {
       `• *Full Name:* ${name.trim()}\n` +
       `• *Mobile / WhatsApp:* ${phone.trim()}\n` +
       `• *Installation Address:* ${address.trim()}\n` +
-      `• *Raw Water Source:* ${waterSource}\n` +
       `-----------------------------------------\n` +
       `*SELECTED MACHINERY:*\n` +
       `• *Equipment:* ${quote.title}\n` +
@@ -88,7 +83,7 @@ export default function RoQuotationGenerator() {
       `• *Capacity / Output:* ${quote.capacityOutput}\n` +
       `• *Catalog Price:* Rs. ${quote.gross.toLocaleString("en-IN")}/-\n` +
       `-----------------------------------------\n` +
-      `Please assign a water treatment engineer to conduct our raw water TDS test and site inspection.`
+      `Please assign a water treatment engineer to conduct our site inspection and testing.`
     );
     if (typeof window !== "undefined") {
       window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
@@ -98,7 +93,7 @@ export default function RoQuotationGenerator() {
   const openSurveyModal = () => {
     // If the customer has already filled customer details, send directly to WhatsApp without popup!
     if (customerName.trim() && customerPhone.trim() && customerCity.trim()) {
-      triggerDirectRoSurvey(customerName, customerPhone, customerCity, surveyWaterSource);
+      triggerDirectRoSurvey(customerName, customerPhone, customerCity);
       return;
     }
     setSurveyName(customerName);
@@ -114,7 +109,7 @@ export default function RoQuotationGenerator() {
     if (!customerName) setCustomerName(surveyName);
     if (!customerPhone) setCustomerPhone(surveyPhone);
     if (!customerCity) setCustomerCity(surveyAddress);
-    triggerDirectRoSurvey(surveyName, surveyPhone, surveyAddress, surveyWaterSource);
+    triggerDirectRoSurvey(surveyName, surveyPhone, surveyAddress);
   };
 
   // PDF Generation State
@@ -1547,22 +1542,6 @@ export default function RoQuotationGenerator() {
                 </p>
 
                 <form onSubmit={handleSurveySubmit} className="space-y-3.5">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
-                      Raw Water Source
-                    </label>
-                    <select
-                      value={surveyWaterSource}
-                      onChange={(e) => setSurveyWaterSource(e.target.value)}
-                      className="w-full text-xs bg-slate-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#005ea6]"
-                    >
-                      <option value="Deep Borewell (TDS > 1000)">Deep Borewell (TDS &gt; 1000)</option>
-                      <option value="Groundwater / Shallow Tube-well">Groundwater / Shallow Tube-well</option>
-                      <option value="Municipal / Nagar Nigam Supply">Municipal / Nagar Nigam Supply</option>
-                      <option value="Industrial Hard / Saline Water">Industrial Hard / Saline Water</option>
-                    </select>
-                  </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-gray-700 mb-1">Your Name *</label>
@@ -1629,8 +1608,7 @@ export default function RoQuotationGenerator() {
                       `Customer: ${surveyName}\n` +
                       `Mobile: ${surveyPhone}\n` +
                       `Address: ${surveyAddress}\n` +
-                      `Equipment: ${quote.title}\n` +
-                      `Water Source: ${surveyWaterSource}`
+                      `Equipment: ${quote.title}`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

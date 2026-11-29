@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import BusinessVerticals from "@/components/BusinessVerticals";
-import ProductsSection from "@/components/ProductsSection";
+import HomePlansExplorer from "@/components/HomePlansExplorer";
 import ServicesSection from "@/components/ServicesSection";
 import SolarBanner from "@/components/SolarBanner";
 import WhyPrigoEnergy from "@/components/WhyPrigoEnergy";
@@ -19,7 +19,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <BusinessVerticals />
-        <ProductsSection />
+        <HomePlansExplorer />
         <ServicesSection />
         <SolarBanner />
         <WhyPrigoEnergy />

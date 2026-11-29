@@ -78,10 +78,10 @@ export default function Hero() {
               {/* CTA Buttons */}
               <div className="flex flex-wrap items-center gap-3.5 mb-7">
                 <Link
-                  href="#products"
+                  href="#plans"
                   className="inline-flex items-center gap-2 bg-[#005ea6] hover:bg-[#004880] text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-full shadow-lg shadow-blue-500/25 hover:shadow-xl transition-all duration-200"
                 >
-                  <span>Explore Products</span>
+                  <span>Explore Plans &amp; Pricing</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link

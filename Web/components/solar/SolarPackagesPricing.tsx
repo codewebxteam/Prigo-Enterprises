@@ -30,6 +30,7 @@ import {
   Home,
   CheckCircle,
   HelpCircle,
+  AlertCircle,
 } from "lucide-react";
 
 type ProjectType = "ongrid" | "offgrid" | "hybrid" | "chakki";
@@ -42,10 +43,16 @@ export default function SolarPackagesPricing() {
   const [qCapacity, setQCapacity] = useState<string>("3kw");
   const [qBrand, setQBrand] = useState<string>("amric");
 
-  // Customer Details (Optional)
+  // Customer Details (Mandatory for Download)
   const [customerName, setCustomerName] = useState<string>("");
   const [customerCity, setCustomerCity] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
+  const [formErrors, setFormErrors] = useState<{
+    name?: boolean;
+    city?: boolean;
+    phone?: boolean;
+  }>({});
+  const [validationMessage, setValidationMessage] = useState<string>("");
 
   // Survey Booking Modal State
   const [surveyModalOpen, setSurveyModalOpen] = useState<boolean>(false);
@@ -290,6 +297,33 @@ export default function SolarPackagesPricing() {
 
   // Professional PDF Generation using jsPDF and autoTable (Zero Overlap, Real Signature)
   const handleDownloadPDF = async () => {
+    // Mandatory field validation: Name, Address/City, Phone
+    const isNameValid = customerName.trim().length > 0;
+    const isCityValid = customerCity.trim().length > 0;
+    const cleanPhone = customerPhone.replace(/\D/g, "");
+    const isPhoneValid = cleanPhone.length >= 10;
+
+    if (!isNameValid || !isCityValid || !isPhoneValid) {
+      setFormErrors({
+        name: !isNameValid,
+        city: !isCityValid,
+        phone: !isPhoneValid,
+      });
+      setValidationMessage(
+        "Please provide your Full Name, Address/City, and a valid 10-digit Phone number to download your quotation."
+      );
+      if (typeof document !== "undefined") {
+        const formEl = document.getElementById("quotation-client-form");
+        if (formEl) {
+          formEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+      return;
+    }
+
+    setFormErrors({});
+    setValidationMessage("");
+
     try {
       setIsGeneratingPdf(true);
       const brandName = getBrandDisplayName(qBrand);
@@ -367,11 +401,7 @@ export default function SolarPackagesPricing() {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.5);
       doc.setTextColor(70, 80, 90);
-      const clientLabel = customerName.trim()
-        ? `Client: ${customerName.trim()}${customerCity ? `, ${customerCity}` : ""}${
-            customerPhone ? ` (${customerPhone})` : ""
-          }`
-        : "Client: Valued Customer / Rooftop Owner";
+      const clientLabel = `Client: ${customerName.trim()}, ${customerCity.trim()} (Mob: ${customerPhone.trim()})`;
       doc.text(clientLabel, 18, 47);
 
       // Right meta
@@ -791,7 +821,7 @@ export default function SolarPackagesPricing() {
                   ) : (
                     <>
                       <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-300" />
-                      <span>Download Signed PDF</span>
+                      <span>Download Quotation</span>
                     </>
                   )}
                 </button>
@@ -990,53 +1020,115 @@ export default function SolarPackagesPricing() {
               </div>
             </div>
 
-            {/* Customer Personalization Row (Optional) - Kept 3 columns on mobile just like laptop */}
-            <div className="mb-4 sm:mb-6 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-gray-200/70 grid grid-cols-3 gap-1.5 sm:gap-3">
-              <div>
-                <label className="text-[9px] sm:text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
-                  Name (Optional)
-                </label>
-                <div className="relative">
-                  <User className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
-                  <input
-                    type="text"
-                    placeholder="Ramesh Kumar"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full text-[10px] sm:text-xs bg-white border border-gray-300 rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none focus:border-[#005ea6]"
-                  />
+            {/* Customer Personalization Row (Mandatory for Download) - 3 columns across all devices */}
+            <div
+              id="quotation-client-form"
+              className={`mb-4 sm:mb-6 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl transition-all ${
+                validationMessage
+                  ? "bg-red-50/70 border-2 border-red-400 shadow-md ring-2 ring-red-200"
+                  : "bg-slate-50 border border-gray-200/70"
+              }`}
+            >
+              {validationMessage && (
+                <div className="mb-2 sm:mb-3 p-2 sm:p-2.5 rounded-lg bg-red-100/90 border border-red-300 text-red-800 text-[10px] sm:text-xs font-bold flex items-center gap-1.5 animate-pulse">
+                  <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600 flex-shrink-0" />
+                  <span>{validationMessage}</span>
                 </div>
+              )}
+
+              <div className="text-[10px] sm:text-xs font-extrabold text-[#0c2340] mb-2 flex items-center justify-between">
+                <span>Customer Details</span>
+                <span className="text-[8.5px] sm:text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full">
+                  * Required for quotation download
+                </span>
               </div>
 
-              <div>
-                <label className="text-[9px] sm:text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
-                  City / District
-                </label>
-                <div className="relative">
-                  <MapPin className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
-                  <input
-                    type="text"
-                    placeholder="Kushinagar"
-                    value={customerCity}
-                    onChange={(e) => setCustomerCity(e.target.value)}
-                    className="w-full text-[10px] sm:text-xs bg-white border border-gray-300 rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none focus:border-[#005ea6]"
-                  />
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
+                <div>
+                  <label className="text-[9px] sm:text-[11px] font-bold text-gray-700 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                    Full Name <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <User className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
+                    <input
+                      type="text"
+                      placeholder="e.g. Ramesh Kumar"
+                      value={customerName}
+                      onChange={(e) => {
+                        setCustomerName(e.target.value);
+                        if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: false }));
+                        if (validationMessage) setValidationMessage("");
+                      }}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
+                        formErrors.name
+                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                          : "border border-gray-300 focus:border-[#005ea6]"
+                      }`}
+                    />
+                  </div>
+                  {formErrors.name && (
+                    <span className="text-[8px] sm:text-[10px] text-red-600 font-bold block mt-0.5">
+                      Name is required
+                    </span>
+                  )}
                 </div>
-              </div>
 
-              <div>
-                <label className="text-[9px] sm:text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
-                  Phone (Optional)
-                </label>
-                <div className="relative">
-                  <Phone className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
-                  <input
-                    type="text"
-                    placeholder="98765 XXXXX"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full text-[10px] sm:text-xs bg-white border border-gray-300 rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none focus:border-[#005ea6]"
-                  />
+                <div>
+                  <label className="text-[9px] sm:text-[11px] font-bold text-gray-700 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                    Address / City <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
+                    <input
+                      type="text"
+                      placeholder="e.g. Kasia, Kushinagar"
+                      value={customerCity}
+                      onChange={(e) => {
+                        setCustomerCity(e.target.value);
+                        if (formErrors.city) setFormErrors((prev) => ({ ...prev, city: false }));
+                        if (validationMessage) setValidationMessage("");
+                      }}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
+                        formErrors.city
+                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                          : "border border-gray-300 focus:border-[#005ea6]"
+                      }`}
+                    />
+                  </div>
+                  {formErrors.city && (
+                    <span className="text-[8px] sm:text-[10px] text-red-600 font-bold block mt-0.5">
+                      Address is required
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <label className="text-[9px] sm:text-[11px] font-bold text-gray-700 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                    Phone Number <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
+                    <input
+                      type="tel"
+                      placeholder="10-digit mobile"
+                      value={customerPhone}
+                      onChange={(e) => {
+                        setCustomerPhone(e.target.value);
+                        if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: false }));
+                        if (validationMessage) setValidationMessage("");
+                      }}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
+                        formErrors.phone
+                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                          : "border border-gray-300 focus:border-[#005ea6]"
+                      }`}
+                    />
+                  </div>
+                  {formErrors.phone && (
+                    <span className="text-[8px] sm:text-[10px] text-red-600 font-bold block mt-0.5">
+                      Valid 10 digits
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -1192,7 +1284,7 @@ export default function SolarPackagesPricing() {
                     ) : (
                       <>
                         <Download className="w-3.5 h-3.5 text-blue-300" />
-                        <span>Download Signed PDF</span>
+                        <span>Download Quotation</span>
                       </>
                     )}
                   </button>

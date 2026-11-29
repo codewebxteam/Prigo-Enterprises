@@ -22,7 +22,7 @@ export default function SolarQuotationHeader() {
     if (typeof window !== "undefined") {
       const url = window.location.href;
       const text = encodeURIComponent(
-        `Prigo Energy Official Solar Project Quotation & Pricing Proposal:\n${url}\n\nCheck genuine rates for On-Grid (with ₹1,08,000 Govt Subsidy), Off-Grid, Hybrid, and Solar Atta Chakki across Tata, Adani, Waaree, Luminous, UTL & Amric.`
+        `MK Jantabazar Equipment Pvt. Ltd. — Official Solar Project Quotation Proposal:\n${url}\n\nCheck genuine rates for On-Grid (with ₹1,08,000 Govt Subsidy), Off-Grid, Hybrid, and Solar Atta Chakki across Tata, Adani, Waaree, Luminous, UTL & Amric.\n\nCall Us: +91 9936992282, +91 9336313866`
       );
       window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
     }
@@ -68,11 +68,11 @@ export default function SolarQuotationHeader() {
           </button>
 
           <a
-            href="tel:+919876543210"
+            href="tel:9936992282"
             className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-black transition-colors text-[11px]"
           >
             <PhoneCall className="w-3 h-3" />
-            <span>+91 98765 43210</span>
+            <span>9936992282</span>
           </a>
         </div>
       </div>

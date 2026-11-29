@@ -3,7 +3,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SolarQuotationHeader from "@/components/solar/SolarQuotationHeader";
 import SolarHero from "@/components/solar/SolarHero";
-import SolarOfficialQuotation from "@/components/solar/SolarOfficialQuotation";
 import SolarPackagesPricing from "@/components/solar/SolarPackagesPricing";
 import SolarSolutionsCategory from "@/components/solar/SolarSolutionsCategory";
 import WhyGoSolar from "@/components/solar/WhyGoSolar";
@@ -43,10 +42,7 @@ export default function SolarPage() {
         {/* 1. Solar Hero Section */}
         <SolarHero />
 
-        {/* 2. Official Tax Invoice & Certified Quotation Document (MK Jantabazar Equipment / Prigo) */}
-        <SolarOfficialQuotation />
-
-        {/* 2.5 Brand Packages & Comparison Matrix */}
+        {/* 2. Official Solar Project Quotation Proposal & Live Estimate Generator */}
         <SolarPackagesPricing />
 
         {/* 3. Solar Solutions Category Grid */}

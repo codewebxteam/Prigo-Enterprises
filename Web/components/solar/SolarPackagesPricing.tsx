@@ -758,37 +758,37 @@ export default function SolarPackagesPricing() {
               CLEAN LIGHT THEME INTERACTIVE ESTIMATOR & QUOTATION CARD
               ========================================================================= */}
           <div
-            className="mb-16 bg-white rounded-3xl p-5 sm:p-8 lg:p-10 shadow-2xl border-2 border-blue-100 relative overflow-hidden"
+            className="mb-16 bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-8 lg:p-10 shadow-2xl border-2 border-blue-100 relative overflow-hidden"
             id="quotation-generator"
           >
             {/* Top Toolbar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-gray-200 gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-6 border-b border-gray-200 gap-3 sm:gap-4">
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <FileText className="w-5 h-5 text-[#005ea6]" />
-                  <h3 className="text-xl sm:text-2xl font-black text-[#0c2340]">
+                <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
+                  <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-[#005ea6]" />
+                  <h3 className="text-lg sm:text-2xl font-black text-[#0c2340]">
                     Solar Project Cost &amp; Quotation Generator
                   </h3>
                 </div>
-                <p className="text-xs text-gray-500 font-semibold">
-                  Calculate your government subsidy and download an official signed PDF proposal instantly.
+                <p className="text-[11px] sm:text-xs text-gray-500 font-semibold">
+                  Calculate government subsidy and download an official signed PDF proposal instantly.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
                 <button
                   onClick={handleDownloadPDF}
                   disabled={isGeneratingPdf}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0c2340] hover:bg-black text-white font-bold text-xs transition-colors cursor-pointer shadow-md disabled:opacity-75"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0c2340] hover:bg-black text-white font-bold text-[11px] sm:text-xs transition-colors cursor-pointer shadow-md disabled:opacity-75"
                 >
                   {isGeneratingPdf ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                      <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin text-amber-400" />
                       <span>Generating PDF...</span>
                     </>
                   ) : (
                     <>
-                      <Download className="w-3.5 h-3.5 text-blue-300" />
+                      <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-300" />
                       <span>Download Signed PDF</span>
                     </>
                   )}
@@ -796,33 +796,33 @@ export default function SolarPackagesPricing() {
 
                 <button
                   onClick={handleWhatsAppQuote}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs shadow-md transition-colors cursor-pointer"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
+                  <Share2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span>Share on WhatsApp</span>
                 </button>
 
                 <button
                   onClick={() => setSurveyModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-[11px] sm:text-xs shadow-md transition-all cursor-pointer"
                 >
-                  <Calendar className="w-3.5 h-3.5" />
+                  <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span>Book Free Survey</span>
                 </button>
               </div>
             </div>
 
             {/* 1. Choose System Type */}
-            <div className="mt-6 mb-5">
-              <span className="text-xs font-black text-gray-800 uppercase tracking-wider block mb-2.5">
+            <div className="mt-4 sm:mt-6 mb-4 sm:mb-5">
+              <span className="text-[11px] sm:text-xs font-black text-gray-800 uppercase tracking-wider block mb-1.5 sm:mb-2.5">
                 1. Select System Type
               </span>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
                 {[
                   {
                     id: "ongrid",
                     label: "On-Grid Rooftop",
-                    desc: "Zero Electricity Bill Target",
+                    desc: "Zero Bill Target",
                     icon: Zap,
                     badge: "Subsidy: ₹1,08,000",
                   },
@@ -836,16 +836,16 @@ export default function SolarPackagesPricing() {
                   {
                     id: "hybrid",
                     label: "Hybrid Solar",
-                    desc: "Grid Export + Battery Backup",
+                    desc: "Grid + Battery",
                     icon: Cpu,
                     badge: "Smart Inverter",
                   },
                   {
                     id: "chakki",
                     label: "Solar Atta Chakki",
-                    desc: "Commercial Heavy Motor VFD",
+                    desc: "Heavy Motor VFD",
                     icon: Wheat,
-                    badge: "Zero Diesel Cost",
+                    badge: "Zero Diesel",
                   },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -859,22 +859,22 @@ export default function SolarPackagesPricing() {
                         if (val === "chakki") setQCapacity("7.5kw");
                         else setQCapacity("3kw");
                       }}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
+                      className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
                         isSelected
-                          ? "bg-blue-50/90 border-[#005ea6] shadow-sm ring-2 ring-[#005ea6]/30"
+                          ? "bg-blue-50/90 border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30"
                           : "bg-white border-gray-200 hover:border-gray-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center justify-between mb-1.5 sm:mb-2">
                         <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                          className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center ${
                             isSelected ? "bg-[#005ea6] text-white" : "bg-slate-100 text-gray-600"
                           }`}
                         >
-                          <Icon className="w-4 h-4" />
+                          <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </div>
                         <span
-                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                          className={`text-[8.5px] sm:text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ${
                             isSelected ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-600"
                           }`}
                         >
@@ -882,10 +882,10 @@ export default function SolarPackagesPricing() {
                         </span>
                       </div>
                       <div>
-                        <div className="font-black text-sm text-[#0c2340] leading-tight">
+                        <div className="font-black text-xs sm:text-sm text-[#0c2340] leading-tight">
                           {item.label}
                         </div>
-                        <div className="text-[11px] text-gray-500 font-medium mt-0.5">
+                        <div className="text-[9.5px] sm:text-[11px] text-gray-500 font-medium mt-0.5">
                           {item.desc}
                         </div>
                       </div>
@@ -896,30 +896,30 @@ export default function SolarPackagesPricing() {
             </div>
 
             {/* 2. Choose System Capacity */}
-            <div className="mb-5">
-              <span className="text-xs font-black text-gray-800 uppercase tracking-wider block mb-2">
+            <div className="mb-4 sm:mb-5">
+              <span className="text-[11px] sm:text-xs font-black text-gray-800 uppercase tracking-wider block mb-1.5 sm:mb-2">
                 2. Select System Size
               </span>
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2.5">
                 {qType === "chakki" ? (
                   <>
                     {[
-                      { id: "7.5kw", label: "7.5 kW", sub: "Runs 5 to 7.5 HP Commercial Motor" },
-                      { id: "10kw", label: "10 kW", sub: "Runs 10 HP Commercial Flour Mill" },
-                      { id: "15kw", label: "15 kW", sub: "15 HP Mill + Mustard Oil Expeller Line" },
+                      { id: "7.5kw", label: "7.5 kW", sub: "Runs 5-7.5 HP Motor" },
+                      { id: "10kw", label: "10 kW", sub: "Runs 10 HP Flour Mill" },
+                      { id: "15kw", label: "15 kW", sub: "15 HP Mill + Expeller" },
                     ].map((cap) => (
                       <button
                         key={cap.id}
                         onClick={() => setQCapacity(cap.id)}
-                        className={`px-4 py-2.5 rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${
+                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${
                           qCapacity === cap.id
                             ? "bg-[#0c2340] text-white border-[#0c2340] shadow-sm"
                             : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
                         }`}
                       >
-                        <span className="block font-black text-sm">{cap.label}</span>
+                        <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
                         <span
-                          className={`text-[10.5px] ${
+                          className={`text-[9.5px] sm:text-[10.5px] ${
                             qCapacity === cap.id ? "text-blue-200" : "text-gray-500"
                           }`}
                         >
@@ -940,15 +940,15 @@ export default function SolarPackagesPricing() {
                       <button
                         key={cap.id}
                         onClick={() => setQCapacity(cap.id)}
-                        className={`px-4 py-2.5 rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${
+                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${
                           qCapacity === cap.id
                             ? "bg-[#005ea6] text-white border-[#005ea6] shadow-sm"
                             : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
                         }`}
                       >
-                        <span className="block font-black text-sm">{cap.label}</span>
+                        <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
                         <span
-                          className={`text-[10.5px] ${
+                          className={`text-[9.5px] sm:text-[10.5px] ${
                             qCapacity === cap.id ? "text-blue-100" : "text-gray-500"
                           }`}
                         >
@@ -962,11 +962,11 @@ export default function SolarPackagesPricing() {
             </div>
 
             {/* 3. Choose Brand */}
-            <div className="mb-6">
-              <span className="text-xs font-black text-gray-800 uppercase tracking-wider block mb-2">
+            <div className="mb-4 sm:mb-6">
+              <span className="text-[11px] sm:text-xs font-black text-gray-800 uppercase tracking-wider block mb-1.5 sm:mb-2">
                 3. Select Certified Brand
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2.5">
                 {certifiedBrands
                   .filter((b) => (qType === "chakki" ? ["amric", "utl", "luminous"].includes(b.id) : true))
                   .map((b) => {
@@ -975,65 +975,65 @@ export default function SolarPackagesPricing() {
                       <button
                         key={b.id}
                         onClick={() => setQBrand(b.id)}
-                        className={`p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${
+                        className={`p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-md ring-2 ring-[#005ea6]/30 font-black"
+                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
                             : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
                         }`}
                       >
-                        <div className="text-sm sm:text-base leading-tight">{b.name}</div>
+                        <div className="text-xs sm:text-base leading-tight truncate">{b.name}</div>
                       </button>
                     );
                   })}
               </div>
             </div>
 
-            {/* Customer Personalization Row (Optional) */}
-            <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-gray-200/70 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Customer Personalization Row (Optional) - Kept 3 columns on mobile just like laptop */}
+            <div className="mb-4 sm:mb-6 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-gray-200/70 grid grid-cols-3 gap-1.5 sm:gap-3">
               <div>
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                  Customer / Business Name (Optional)
+                <label className="text-[9px] sm:text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                  Name (Optional)
                 </label>
                 <div className="relative">
-                  <User className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-3" />
+                  <User className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
                   <input
                     type="text"
-                    placeholder="e.g. Ramesh Kumar"
+                    placeholder="Ramesh Kumar"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full text-xs bg-white border border-gray-300 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#005ea6]"
+                    className="w-full text-[10px] sm:text-xs bg-white border border-gray-300 rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none focus:border-[#005ea6]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                  City / District / Location (Optional)
+                <label className="text-[9px] sm:text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                  City / District
                 </label>
                 <div className="relative">
-                  <MapPin className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-3" />
+                  <MapPin className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
                   <input
                     type="text"
-                    placeholder="e.g. Kasia, Kushinagar"
+                    placeholder="Kushinagar"
                     value={customerCity}
                     onChange={(e) => setCustomerCity(e.target.value)}
-                    className="w-full text-xs bg-white border border-gray-300 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#005ea6]"
+                    className="w-full text-[10px] sm:text-xs bg-white border border-gray-300 rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none focus:border-[#005ea6]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-                  Mobile Phone Number (Optional)
+                <label className="text-[9px] sm:text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                  Phone (Optional)
                 </label>
                 <div className="relative">
-                  <Phone className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-3" />
+                  <Phone className="w-3 h-3 text-gray-400 absolute left-2 top-2 sm:left-3 sm:top-3 hidden sm:block" />
                   <input
                     type="text"
-                    placeholder="e.g. +91 98765 XXXXX"
+                    placeholder="98765 XXXXX"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full text-xs bg-white border border-gray-300 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-[#005ea6]"
+                    className="w-full text-[10px] sm:text-xs bg-white border border-gray-300 rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none focus:border-[#005ea6]"
                   />
                 </div>
               </div>
@@ -1041,177 +1041,176 @@ export default function SolarPackagesPricing() {
 
             {/* =========================================================================
                 CLEAN LIGHT THEME LIVE QUOTATION DISPLAY CARD
+                Layout is identical to laptop view on mobile with proportional sizing
                 ========================================================================= */}
-            <div className="rounded-3xl bg-gradient-to-b from-[#f8fbff] to-white text-gray-900 p-6 sm:p-8 lg:p-9 shadow-xl relative overflow-hidden border-2 border-blue-200">
+            <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-b from-[#f8fbff] to-white text-gray-900 p-3.5 sm:p-8 lg:p-9 shadow-xl relative overflow-hidden border-2 border-blue-200">
               {/* Top Meta Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-gray-200 gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-blue-100 text-[#005ea6] flex items-center justify-center flex-shrink-0">
-                    <Sun className="w-6 h-6" />
+              <div className="flex flex-row items-center justify-between pb-3 sm:pb-6 border-b border-gray-200 gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-100 text-[#005ea6] flex items-center justify-center flex-shrink-0">
+                    <Sun className="w-4 h-4 sm:w-6 sm:h-6" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold text-[#005ea6] uppercase tracking-wider">
-                      Quotation Ref: #{quoteId} • Valid for 30 Days
+                    <div className="text-[9px] sm:text-[11px] font-bold text-[#005ea6] uppercase tracking-wider truncate">
+                      Ref: #{quoteId} • 30-Day Validity
                     </div>
-                    <h4 className="text-xl sm:text-2xl font-black text-[#0c2340]">
+                    <h4 className="text-sm sm:text-2xl font-black text-[#0c2340] leading-tight">
                       {quote.title}
                     </h4>
                   </div>
                 </div>
 
-                <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full text-xs font-bold border border-gray-300 shadow-xs self-start sm:self-auto">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Selected Brand: <strong className="text-[#0c2340]">{getBrandDisplayName(qBrand)}</strong></span>
+                <div className="inline-flex items-center gap-1 sm:gap-2 bg-white px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-bold border border-gray-300 shadow-xs flex-shrink-0">
+                  <ShieldCheck className="w-3 h-3 sm:w-4 sm:h-4 text-emerald-600" />
+                  <span><strong className="text-[#0c2340]">{getBrandDisplayName(qBrand)}</strong></span>
                 </div>
               </div>
 
-              {/* Three Big, Clear Numbers */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+              {/* Three Big, Clear Numbers - ALWAYS 3 COLUMNS SIDE-BY-SIDE (SAME AS LAPTOP) */}
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-4 my-3 sm:my-6">
                 {/* 1. Gross Cost */}
-                <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs">
-                  <span className="text-xs font-black text-gray-500 uppercase tracking-wider block mb-1">
-                    Total Project Cost (Gross)
+                <div className="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-5 border border-gray-200 shadow-xs flex flex-col justify-between">
+                  <span className="text-[9px] sm:text-xs font-black text-gray-500 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                    Gross Cost
                   </span>
-                  <div className="text-2xl sm:text-3xl font-black text-[#0c2340]">
+                  <div className="text-xs sm:text-2xl lg:text-3xl font-black text-[#0c2340]">
                     ₹{quote.gross.toLocaleString("en-IN")}
                   </div>
-                  <span className="text-[11px] text-gray-500 block mt-1 font-medium">
-                    Includes Equipment, Installation &amp; Taxes
+                  <span className="text-[7.5px] sm:text-[11px] text-gray-500 block mt-0.5 sm:mt-1 font-medium truncate">
+                    Hardware + SITC + GST
                   </span>
                 </div>
 
                 {/* 2. Subsidy */}
-                <div className="bg-emerald-50 rounded-2xl p-5 border border-emerald-200 shadow-xs">
-                  <span className="text-xs font-black text-emerald-800 uppercase tracking-wider block mb-1">
-                    PM Surya Ghar Govt Subsidy
+                <div className="bg-emerald-50 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 border border-emerald-200 shadow-xs flex flex-col justify-between">
+                  <span className="text-[9px] sm:text-xs font-black text-emerald-800 uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                    Govt Subsidy
                   </span>
-                  <div className="text-2xl sm:text-3xl font-black text-emerald-600">
+                  <div className="text-xs sm:text-2xl lg:text-3xl font-black text-emerald-600">
                     {quote.subsidy > 0
                       ? `- ₹${quote.subsidy.toLocaleString("en-IN")}`
-                      : "Direct Commercial"}
+                      : "Direct Comm."}
                   </div>
-                  <span className="text-[11px] text-emerald-700 font-semibold block mt-1">
-                    {quote.subsidy > 0
-                      ? "Direct Benefit Transfer to Customer Bank"
-                      : "Eligible for 40% Deprec. Tax Benefit"}
+                  <span className="text-[7.5px] sm:text-[11px] text-emerald-700 font-semibold block mt-0.5 sm:mt-1 truncate">
+                    {quote.subsidy > 0 ? "Direct Bank DBT" : "Tax Benefit"}
                   </span>
                 </div>
 
                 {/* 3. Net Customer Investment */}
-                <div className="bg-blue-50/70 rounded-2xl p-5 border-2 border-[#005ea6] shadow-md relative">
-                  <span className="text-xs font-black text-[#005ea6] uppercase tracking-wider block mb-1">
-                    ★ Net Customer Investment
+                <div className="bg-blue-50/70 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 border-1.5 sm:border-2 border-[#005ea6] shadow-md flex flex-col justify-between">
+                  <span className="text-[9px] sm:text-xs font-black text-[#005ea6] uppercase tracking-wider block mb-0.5 sm:mb-1 truncate">
+                    ★ Net Investment
                   </span>
-                  <div className="text-3xl sm:text-4xl font-black text-[#005ea6]">
+                  <div className="text-sm sm:text-3xl lg:text-4xl font-black text-[#005ea6]">
                     ₹{quote.net.toLocaleString("en-IN")}*
                   </div>
-                  <span className="text-[11px] text-blue-900 font-bold block mt-1">
-                    Effective Net Payable After Subsidy
+                  <span className="text-[7.5px] sm:text-[11px] text-blue-900 font-bold block mt-0.5 sm:mt-1 truncate">
+                    Payable After Subsidy
                   </span>
                 </div>
               </div>
 
-              {/* Daily Output & Monthly Savings Pill */}
-              <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
-                <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-amber-600 flex-shrink-0" />
+              {/* Daily Output & Monthly Savings Pill - Always in 1 row side-by-side */}
+              <div className="bg-amber-50/80 border border-amber-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 mb-3 sm:mb-6 flex flex-row items-center justify-between gap-2 text-[10px] sm:text-sm">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 flex-shrink-0" />
                   <span className="text-gray-800 font-medium">
-                    Expected Generation:{" "}
+                    Daily Output:{" "}
                     <strong className="text-[#0c2340] font-black">{quote.units}</strong>
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 flex-shrink-0" />
                   <span className="text-gray-800 font-medium">
-                    Estimated Monthly Savings:{" "}
+                    Monthly Savings:{" "}
                     <strong className="text-emerald-700 font-black">{quote.monthlySavings}</strong>
                   </span>
                 </div>
               </div>
 
-              {/* Included Hardware: "What is Included" */}
+              {/* Included Hardware: "What is Included" - 3 columns grid on mobile too */}
               <div>
-                <div className="text-xs font-black text-gray-700 uppercase tracking-wider mb-3">
+                <div className="text-[10px] sm:text-xs font-black text-gray-700 uppercase tracking-wider mb-2 sm:mb-3">
                   Bill of Materials &amp; Hardware Standard Included:
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-gray-200 text-xs">
-                    <span className="text-gray-400 block text-[10.5px]">01. Solar PV Modules</span>
-                    <strong className="text-[#0c2340] block mt-0.5">{quote.panelCount}</strong>
-                    <span className="text-emerald-700 font-bold text-[10.5px]">25-Year Performance Warranty</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-3">
+                  <div className="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 border border-gray-200 text-xs">
+                    <span className="text-gray-400 block text-[9px] sm:text-[10.5px]">01. Solar Modules</span>
+                    <strong className="text-[#0c2340] block mt-0.5 text-[10px] sm:text-xs truncate">{quote.panelCount}</strong>
+                    <span className="text-emerald-700 font-bold text-[9px] sm:text-[10.5px]">25-Yr Performance Warranty</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-gray-200 text-xs">
-                    <span className="text-gray-400 block text-[10.5px]">02. Solar Inverter / Drive</span>
-                    <strong className="text-[#0c2340] block mt-0.5">{quote.inverter}</strong>
-                    <span className="text-emerald-700 font-bold text-[10.5px]">5-Year Replacement Warranty</span>
+                  <div className="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 border border-gray-200 text-xs">
+                    <span className="text-gray-400 block text-[9px] sm:text-[10.5px]">02. Inverter / Drive</span>
+                    <strong className="text-[#0c2340] block mt-0.5 text-[10px] sm:text-xs truncate">{quote.inverter}</strong>
+                    <span className="text-emerald-700 font-bold text-[9px] sm:text-[10.5px]">5-Yr Replacement Warranty</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-gray-200 text-xs">
-                    <span className="text-gray-400 block text-[10.5px]">03. Battery Storage</span>
-                    <strong className="text-[#0c2340] block mt-0.5">{quote.battery}</strong>
-                    <span className="text-emerald-700 font-bold text-[10.5px]">
-                      {qType === "offgrid" || qType === "hybrid" ? "5-Year Warranty" : "Grid Synchronized"}
+                  <div className="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 border border-gray-200 text-xs">
+                    <span className="text-gray-400 block text-[9px] sm:text-[10.5px]">03. Battery Bank</span>
+                    <strong className="text-[#0c2340] block mt-0.5 text-[10px] sm:text-xs truncate">{quote.battery}</strong>
+                    <span className="text-emerald-700 font-bold text-[9px] sm:text-[10.5px]">
+                      {qType === "offgrid" || qType === "hybrid" ? "5-Yr Warranty" : "Grid Synchronized"}
                     </span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-gray-200 text-xs">
-                    <span className="text-gray-400 block text-[10.5px]">04. Mounting Structure</span>
-                    <strong className="text-[#0c2340] block mt-0.5">Heavy Hot-Dip GI Stand</strong>
-                    <span className="text-emerald-700 font-bold text-[10.5px]">150 km/h Wind Tested</span>
+                  <div className="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 border border-gray-200 text-xs">
+                    <span className="text-gray-400 block text-[9px] sm:text-[10.5px]">04. Structure</span>
+                    <strong className="text-[#0c2340] block mt-0.5 text-[10px] sm:text-xs truncate">Heavy Hot-Dip GI</strong>
+                    <span className="text-emerald-700 font-bold text-[9px] sm:text-[10.5px]">150 km/h Wind Tested</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-gray-200 text-xs">
-                    <span className="text-gray-400 block text-[10.5px]">05. Protection &amp; Wiring</span>
-                    <strong className="text-[#0c2340] block mt-0.5">ACDB, DCDB, Earthing &amp; LA</strong>
-                    <span className="text-emerald-700 font-bold text-[10.5px]">Complete Dual Surge Protection</span>
+                  <div className="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 border border-gray-200 text-xs">
+                    <span className="text-gray-400 block text-[9px] sm:text-[10.5px]">05. Protection</span>
+                    <strong className="text-[#0c2340] block mt-0.5 text-[10px] sm:text-xs truncate">ACDB, DCDB &amp; LA</strong>
+                    <span className="text-emerald-700 font-bold text-[9px] sm:text-[10.5px]">Dual Surge Protection</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-gray-200 text-xs">
-                    <span className="text-gray-400 block text-[10.5px]">06. DISCOM Liaison &amp; Testing</span>
-                    <strong className="text-[#0c2340] block mt-0.5">Net-Meter &amp; Subsidy Paperwork</strong>
-                    <span className="text-emerald-700 font-bold text-[10.5px]">Complete Turnkey Liaison Handled</span>
+                  <div className="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-slate-50 border border-gray-200 text-xs">
+                    <span className="text-gray-400 block text-[9px] sm:text-[10.5px]">06. DISCOM Liaison</span>
+                    <strong className="text-[#0c2340] block mt-0.5 text-[10px] sm:text-xs truncate">Net-Meter &amp; Subsidy</strong>
+                    <span className="text-emerald-700 font-bold text-[9px] sm:text-[10.5px]">Turnkey Paperwork</span>
                   </div>
                 </div>
               </div>
 
               {/* Action Buttons Inside Card */}
-              <div className="mt-8 pt-6 border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="mt-5 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+                <div className="flex flex-row items-center gap-2 sm:gap-3">
                   <button
                     onClick={handleDownloadPDF}
                     disabled={isGeneratingPdf}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#0c2340] hover:bg-black text-white font-black text-xs sm:text-sm shadow-xl transition-all cursor-pointer transform hover:-translate-y-0.5"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-[#0c2340] hover:bg-black text-white font-black text-[11px] sm:text-sm shadow-xl transition-all cursor-pointer"
                   >
                     {isGeneratingPdf ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
-                        <span>Generating PDF...</span>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                        <span>Generating...</span>
                       </>
                     ) : (
                       <>
-                        <Download className="w-4 h-4 text-blue-300" />
-                        <span>Download Signed PDF Quotation</span>
+                        <Download className="w-3.5 h-3.5 text-blue-300" />
+                        <span>Download Signed PDF</span>
                       </>
                     )}
                   </button>
 
                   <button
                     onClick={handleWhatsAppQuote}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-sm shadow-md transition-all cursor-pointer"
                   >
-                    <Share2 className="w-4 h-4" />
-                    <span>Share on WhatsApp</span>
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
                   </button>
                 </div>
 
                 <button
                   onClick={() => setSurveyModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs sm:text-sm shadow-lg transition-all cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-[11px] sm:text-sm shadow-lg transition-all cursor-pointer"
                 >
-                  <Calendar className="w-4 h-4" />
+                  <Calendar className="w-3.5 h-3.5" />
                   <span>Book Free Rooftop Site Survey</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>

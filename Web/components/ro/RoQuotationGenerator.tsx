@@ -736,20 +736,20 @@ export default function RoQuotationGenerator() {
 
       const text = encodeURIComponent(
         `${custGreeting}*OFFICIAL RO & WATER TREATMENT MACHINERY QUOTATION*\n` +
-          `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
-          `*Address:* House no 101, Deoria Road, Kasia, Kushinagar, UP - 274402\n` +
-          `*Contact:* +91 9936992282, +91 9336313866\n` +
-          `*GSTIN:* 09AAOCM2533M1ZZ | *PAN:* AAOCM2533M\n` +
-          `*Quotation Ref:* ${quoteId}\n` +
-          `-----------------------------------------\n` +
-          `*Item Selected:* ${quote.title}\n` +
-          `*Category:* ${quote.categoryLabel}\n` +
-          `*Rating / Output:* ${quote.capacityOutput}\n` +
-          `-----------------------------------------\n` +
-          `*PRICE:* Rs. ${quote.gross.toLocaleString("en-IN")}/-\n` +
-          `-----------------------------------------\n` +
-          `*Doorstep Delivery & Certified Installation available across UP & Bihar.*\n` +
-          `Reply to confirm order or schedule a free site & water quality survey.`
+        `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
+        `*Address:* House no 101, Deoria Road, Kasia, Kushinagar, UP - 274402\n` +
+        `*Contact:* +91 9936992282, +91 9336313866\n` +
+        `*GSTIN:* 09AAOCM2533M1ZZ | *PAN:* AAOCM2533M\n` +
+        `*Quotation Ref:* ${quoteId}\n` +
+        `-----------------------------------------\n` +
+        `*Item Selected:* ${quote.title}\n` +
+        `*Category:* ${quote.categoryLabel}\n` +
+        `*Rating / Output:* ${quote.capacityOutput}\n` +
+        `-----------------------------------------\n` +
+        `*PRICE:* Rs. ${quote.gross.toLocaleString("en-IN")}/-\n` +
+        `-----------------------------------------\n` +
+        `*Doorstep Delivery & Certified Installation available across UP & Bihar.*\n` +
+        `Reply to confirm order or schedule a free site & water quality survey.`
       );
       window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
     }
@@ -883,17 +883,15 @@ export default function RoQuotationGenerator() {
                   <button
                     key={cat.id}
                     onClick={() => handleCategoryChange(cat.id as RoCategory)}
-                    className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30"
-                        : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                    }`}
+                    className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer ${isSelected
+                      ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30"
+                      : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                      }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <Icon
-                        className={`w-4 h-4 ${
-                          isSelected ? "text-[#005ea6]" : "text-gray-400"
-                        }`}
+                        className={`w-4 h-4 ${isSelected ? "text-[#005ea6]" : "text-gray-400"
+                          }`}
                       />
                       {isSelected && (
                         <Check className="w-3.5 h-3.5 text-[#005ea6]" />
@@ -941,11 +939,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={item.id}
                         onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${
-                          qModel === item.id
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         <div className="font-extrabold text-xs sm:text-sm leading-tight">
                           {item.label}
@@ -977,11 +974,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={item.id}
                         onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${
-                          qModel === item.id
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         {item.popular && (
                           <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">
@@ -1009,11 +1005,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={item.id}
                         onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${
-                          qModel === item.id
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         {item.popular && (
                           <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200">
@@ -1042,11 +1037,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={item.id}
                         onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${
-                          qModel === item.id
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         {item.popular && (
                           <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -1074,11 +1068,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={item.id}
                         onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${
-                          qModel === item.id
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         {item.popular && (
                           <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
@@ -1106,11 +1099,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={item.id}
                         onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${
-                          qModel === item.id
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         {item.popular && (
                           <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">
@@ -1172,11 +1164,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={comp}
                         onClick={() => setQCompany(comp)}
-                        className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
-                        }`}
+                        className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${isSelected
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
+                          }`}
                       >
                         <div className="text-xs sm:text-sm">{comp}</div>
                       </button>
@@ -1203,11 +1194,10 @@ export default function RoQuotationGenerator() {
                       <button
                         key={comp}
                         onClick={() => setQCompany(comp)}
-                        className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
-                        }`}
+                        className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${isSelected
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
+                          }`}
                       >
                         <div className="text-xs sm:text-sm">{comp} Engineering</div>
                       </button>
@@ -1220,11 +1210,10 @@ export default function RoQuotationGenerator() {
             {/* Customer Personalization Row (Mandatory for Download) - 3 columns across all devices */}
             <div
               id="ro-quotation-client-form"
-              className={`mb-4 sm:mb-6 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl transition-all ${
-                validationMessage
-                  ? "bg-red-50/70 border-2 border-red-400 shadow-md ring-2 ring-red-200"
-                  : "bg-slate-50 border border-gray-200/70"
-              }`}
+              className={`mb-4 sm:mb-6 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl transition-all ${validationMessage
+                ? "bg-red-50/70 border-2 border-red-400 shadow-md ring-2 ring-red-200"
+                : "bg-slate-50 border border-gray-200/70"
+                }`}
             >
               {validationMessage && (
                 <div className="mb-2 sm:mb-3 p-2 sm:p-2.5 rounded-lg bg-red-100/90 border border-red-300 text-red-800 text-[10px] sm:text-xs font-bold flex items-center gap-1.5 animate-pulse">
@@ -1257,11 +1246,10 @@ export default function RoQuotationGenerator() {
                           setFormErrors((prev) => ({ ...prev, name: false }));
                         if (validationMessage) setValidationMessage("");
                       }}
-                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
-                        formErrors.name
-                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
-                          : "border border-gray-300 focus:border-[#005ea6]"
-                      }`}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${formErrors.name
+                        ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                        : "border border-gray-300 focus:border-[#005ea6]"
+                        }`}
                     />
                   </div>
                   {formErrors.name && (
@@ -1287,11 +1275,10 @@ export default function RoQuotationGenerator() {
                           setFormErrors((prev) => ({ ...prev, city: false }));
                         if (validationMessage) setValidationMessage("");
                       }}
-                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
-                        formErrors.city
-                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
-                          : "border border-gray-300 focus:border-[#005ea6]"
-                      }`}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${formErrors.city
+                        ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                        : "border border-gray-300 focus:border-[#005ea6]"
+                        }`}
                     />
                   </div>
                   {formErrors.city && (
@@ -1317,11 +1304,10 @@ export default function RoQuotationGenerator() {
                           setFormErrors((prev) => ({ ...prev, phone: false }));
                         if (validationMessage) setValidationMessage("");
                       }}
-                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
-                        formErrors.phone
-                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
-                          : "border border-gray-300 focus:border-[#005ea6]"
-                      }`}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${formErrors.phone
+                        ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                        : "border border-gray-300 focus:border-[#005ea6]"
+                        }`}
                     />
                   </div>
                   {formErrors.phone && (

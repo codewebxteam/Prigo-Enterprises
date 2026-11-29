@@ -695,30 +695,30 @@ export default function SolarPackagesPricing() {
 
       const text = encodeURIComponent(
         `${custGreeting}*OFFICIAL SOLAR PROJECT QUOTATION & ESTIMATE*\n` +
-          `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
-          `*Address:* House no 101, Deoria Road, Kasia, Kushinagar, UP - 274402\n` +
-          `*Contact:* +91 9936992282, +91 9336313866\n` +
-          `*GSTIN:* 09AAOCM2533M1ZZ | *PAN:* AAOCM2533M\n` +
-          `*Quotation Ref:* ${quoteId}\n` +
-          `-----------------------------------------\n` +
-          `*Project:* ${quote.title}\n` +
-          `*Brand Selected:* ${brandName}\n` +
-          `*PV Modules:* ${quote.panelCount} (${quote.panelWatts})\n` +
-          `*Inverter/Drive:* ${quote.inverter}\n` +
-          `*Battery Storage:* ${quote.battery}\n` +
-          `*Mounting Structure:* ${quote.structure}\n` +
-          `*Expected Daily Output:* ${quote.units}\n` +
-          `-----------------------------------------\n` +
-          `*Total Gross System Cost:* ₹${quote.gross.toLocaleString("en-IN")}\n` +
-          (quote.subsidy > 0
-            ? `*Less PM Surya Ghar Govt Subsidy:* -₹${quote.subsidy.toLocaleString("en-IN")} (Direct DBT to Bank)\n`
-            : "") +
-          `*★ NET PAYABLE BY CUSTOMER:* ₹${quote.net.toLocaleString("en-IN")}*\n` +
-          `*Estimated Monthly Savings:* ${quote.monthlySavings}\n` +
-          `-----------------------------------------\n` +
-          `*Includes:* Complete Supply, Installation, Testing, Commissioning, ACDB/DCDB, Earthing, LA & Full DISCOM Net-Metering Liaison.\n` +
-          `*Warranties:* 25-Year Panel Performance | 5-Year Inverter & Battery Warranty.\n\n` +
-          `*View Live Digital Quotation:*\n${window.location.href}`
+        `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
+        `*Address:* House no 101, Deoria Road, Kasia, Kushinagar, UP - 274402\n` +
+        `*Contact:* +91 9936992282, +91 9336313866\n` +
+        `*GSTIN:* 09AAOCM2533M1ZZ | *PAN:* AAOCM2533M\n` +
+        `*Quotation Ref:* ${quoteId}\n` +
+        `-----------------------------------------\n` +
+        `*Project:* ${quote.title}\n` +
+        `*Brand Selected:* ${brandName}\n` +
+        `*PV Modules:* ${quote.panelCount} (${quote.panelWatts})\n` +
+        `*Inverter/Drive:* ${quote.inverter}\n` +
+        `*Battery Storage:* ${quote.battery}\n` +
+        `*Mounting Structure:* ${quote.structure}\n` +
+        `*Expected Daily Output:* ${quote.units}\n` +
+        `-----------------------------------------\n` +
+        `*Total Gross System Cost:* ₹${quote.gross.toLocaleString("en-IN")}\n` +
+        (quote.subsidy > 0
+          ? `*Less PM Surya Ghar Govt Subsidy:* -₹${quote.subsidy.toLocaleString("en-IN")} (Direct DBT to Bank)\n`
+          : "") +
+        `*★ NET PAYABLE BY CUSTOMER:* ₹${quote.net.toLocaleString("en-IN")}*\n` +
+        `*Estimated Monthly Savings:* ${quote.monthlySavings}\n` +
+        `-----------------------------------------\n` +
+        `*Includes:* Complete Supply, Installation, Testing, Commissioning, ACDB/DCDB, Earthing, LA & Full DISCOM Net-Metering Liaison.\n` +
+        `*Warranties:* 25-Year Panel Performance | 5-Year Inverter & Battery Warranty.\n\n` +
+        `*View Live Digital Quotation:*\n${window.location.href}`
       );
       window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
     }
@@ -938,24 +938,21 @@ export default function SolarPackagesPricing() {
                         if (val === "chakki") setQCapacity("7.5kw");
                         else setQCapacity("3kw");
                       }}
-                      className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
-                        isSelected
-                          ? "bg-blue-50/90 border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30"
-                          : "bg-white border-gray-200 hover:border-gray-300"
-                      }`}
+                      className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${isSelected
+                        ? "bg-blue-50/90 border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30"
+                        : "bg-white border-gray-200 hover:border-gray-300"
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-1 sm:mb-2">
                         <div
-                          className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center ${
-                            isSelected ? "bg-[#005ea6] text-white" : "bg-slate-100 text-gray-600"
-                          }`}
+                          className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center ${isSelected ? "bg-[#005ea6] text-white" : "bg-slate-100 text-gray-600"
+                            }`}
                         >
                           <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </div>
                         <span
-                          className={`hidden sm:inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ${
-                            isSelected ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-600"
-                          }`}
+                          className={`hidden sm:inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ${isSelected ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-600"
+                            }`}
                         >
                           {item.badge}
                         </span>
@@ -990,17 +987,15 @@ export default function SolarPackagesPricing() {
                       <button
                         key={cap.id}
                         onClick={() => setQCapacity(cap.id)}
-                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${
-                          qCapacity === cap.id
-                            ? "bg-[#0c2340] text-white border-[#0c2340] shadow-sm"
-                            : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${qCapacity === cap.id
+                          ? "bg-[#0c2340] text-white border-[#0c2340] shadow-sm"
+                          : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
                         <span
-                          className={`hidden sm:block text-[10.5px] ${
-                            qCapacity === cap.id ? "text-blue-200" : "text-gray-500"
-                          }`}
+                          className={`hidden sm:block text-[10.5px] ${qCapacity === cap.id ? "text-blue-200" : "text-gray-500"
+                            }`}
                         >
                           {cap.sub}
                         </span>
@@ -1019,17 +1014,15 @@ export default function SolarPackagesPricing() {
                       <button
                         key={cap.id}
                         onClick={() => setQCapacity(cap.id)}
-                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${
-                          qCapacity === cap.id
-                            ? "bg-[#005ea6] text-white border-[#005ea6] shadow-sm"
-                            : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
-                        }`}
+                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${qCapacity === cap.id
+                          ? "bg-[#005ea6] text-white border-[#005ea6] shadow-sm"
+                          : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                          }`}
                       >
                         <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
                         <span
-                          className={`hidden sm:block text-[10.5px] ${
-                            qCapacity === cap.id ? "text-blue-100" : "text-gray-500"
-                          }`}
+                          className={`hidden sm:block text-[10.5px] ${qCapacity === cap.id ? "text-blue-100" : "text-gray-500"
+                            }`}
                         >
                           {cap.sub}
                         </span>
@@ -1054,11 +1047,10 @@ export default function SolarPackagesPricing() {
                       <button
                         key={b.id}
                         onClick={() => setQBrand(b.id)}
-                        className={`p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                            : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
-                        }`}
+                        className={`p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${isSelected
+                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
+                          }`}
                       >
                         <div className="text-xs sm:text-base leading-tight truncate">{b.name}</div>
                       </button>
@@ -1070,11 +1062,10 @@ export default function SolarPackagesPricing() {
             {/* Customer Personalization Row (Mandatory for Download) - 3 columns across all devices */}
             <div
               id="quotation-client-form"
-              className={`mb-4 sm:mb-6 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl transition-all ${
-                validationMessage
-                  ? "bg-red-50/70 border-2 border-red-400 shadow-md ring-2 ring-red-200"
-                  : "bg-slate-50 border border-gray-200/70"
-              }`}
+              className={`mb-4 sm:mb-6 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl transition-all ${validationMessage
+                ? "bg-red-50/70 border-2 border-red-400 shadow-md ring-2 ring-red-200"
+                : "bg-slate-50 border border-gray-200/70"
+                }`}
             >
               {validationMessage && (
                 <div className="mb-2 sm:mb-3 p-2 sm:p-2.5 rounded-lg bg-red-100/90 border border-red-300 text-red-800 text-[10px] sm:text-xs font-bold flex items-center gap-1.5 animate-pulse">
@@ -1106,11 +1097,10 @@ export default function SolarPackagesPricing() {
                         if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: false }));
                         if (validationMessage) setValidationMessage("");
                       }}
-                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
-                        formErrors.name
-                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
-                          : "border border-gray-300 focus:border-[#005ea6]"
-                      }`}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${formErrors.name
+                        ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                        : "border border-gray-300 focus:border-[#005ea6]"
+                        }`}
                     />
                   </div>
                   {formErrors.name && (
@@ -1135,11 +1125,10 @@ export default function SolarPackagesPricing() {
                         if (formErrors.city) setFormErrors((prev) => ({ ...prev, city: false }));
                         if (validationMessage) setValidationMessage("");
                       }}
-                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
-                        formErrors.city
-                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
-                          : "border border-gray-300 focus:border-[#005ea6]"
-                      }`}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${formErrors.city
+                        ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                        : "border border-gray-300 focus:border-[#005ea6]"
+                        }`}
                     />
                   </div>
                   {formErrors.city && (
@@ -1164,11 +1153,10 @@ export default function SolarPackagesPricing() {
                         if (formErrors.phone) setFormErrors((prev) => ({ ...prev, phone: false }));
                         if (validationMessage) setValidationMessage("");
                       }}
-                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${
-                        formErrors.phone
-                          ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
-                          : "border border-gray-300 focus:border-[#005ea6]"
-                      }`}
+                      className={`w-full text-[10px] sm:text-xs bg-white rounded-md sm:rounded-lg px-2 sm:pl-9 sm:pr-3 py-1.5 sm:py-2 focus:outline-none transition-all ${formErrors.phone
+                        ? "border-2 border-red-500 bg-red-50/20 focus:border-red-600 ring-1 ring-red-300"
+                        : "border border-gray-300 focus:border-[#005ea6]"
+                        }`}
                     />
                   </div>
                   {formErrors.phone && (
@@ -1373,11 +1361,10 @@ export default function SolarPackagesPricing() {
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10 max-w-4xl mx-auto">
             <button
               onClick={() => setActiveType("ongrid")}
-              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${
-                activeType === "ongrid"
-                  ? "bg-[#005ea6] text-white shadow-md shadow-blue-500/25 scale-[1.02]"
-                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-              }`}
+              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${activeType === "ongrid"
+                ? "bg-[#005ea6] text-white shadow-md shadow-blue-500/25 scale-[1.02]"
+                : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                }`}
             >
               <Zap
                 className={`w-4 h-4 ${activeType === "ongrid" ? "text-amber-300" : "text-[#005ea6]"}`}
@@ -1387,11 +1374,10 @@ export default function SolarPackagesPricing() {
 
             <button
               onClick={() => setActiveType("offgrid")}
-              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${
-                activeType === "offgrid"
-                  ? "bg-[#005ea6] text-white shadow-md shadow-blue-500/25 scale-[1.02]"
-                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-              }`}
+              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${activeType === "offgrid"
+                ? "bg-[#005ea6] text-white shadow-md shadow-blue-500/25 scale-[1.02]"
+                : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                }`}
             >
               <BatteryCharging
                 className={`w-4 h-4 ${activeType === "offgrid" ? "text-amber-300" : "text-[#005ea6]"}`}
@@ -1401,11 +1387,10 @@ export default function SolarPackagesPricing() {
 
             <button
               onClick={() => setActiveType("hybrid")}
-              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${
-                activeType === "hybrid"
-                  ? "bg-[#005ea6] text-white shadow-md shadow-blue-500/25 scale-[1.02]"
-                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-              }`}
+              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${activeType === "hybrid"
+                ? "bg-[#005ea6] text-white shadow-md shadow-blue-500/25 scale-[1.02]"
+                : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                }`}
             >
               <Cpu
                 className={`w-4 h-4 ${activeType === "hybrid" ? "text-amber-300" : "text-[#005ea6]"}`}
@@ -1415,11 +1400,10 @@ export default function SolarPackagesPricing() {
 
             <button
               onClick={() => setActiveType("chakki")}
-              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${
-                activeType === "chakki"
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25 scale-[1.02]"
-                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
-              }`}
+              className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-xs sm:text-sm transition-all duration-200 shadow-sm cursor-pointer ${activeType === "chakki"
+                ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25 scale-[1.02]"
+                : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                }`}
             >
               <Wheat
                 className={`w-4 h-4 ${activeType === "chakki" ? "text-white" : "text-orange-500"}`}

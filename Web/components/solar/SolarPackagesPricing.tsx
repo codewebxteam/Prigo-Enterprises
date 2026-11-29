@@ -764,15 +764,15 @@ export default function SolarPackagesPricing() {
             id="quotation-generator"
           >
             {/* Top Toolbar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-6 border-b border-gray-200 gap-3 sm:gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 sm:pb-6 border-b border-gray-200 gap-3 sm:gap-4">
               <div>
                 <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
                   <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-[#005ea6]" />
-                  <h3 className="text-lg sm:text-2xl font-black text-[#0c2340]">
+                  <h3 className="text-base sm:text-2xl font-black text-[#0c2340]">
                     Solar Project Cost &amp; Quotation Generator
                   </h3>
                 </div>
-                <p className="text-[11px] sm:text-xs text-gray-500 font-semibold">
+                <p className="hidden sm:block text-xs text-gray-500 font-semibold">
                   Calculate government subsidy and download an official signed PDF proposal instantly.
                 </p>
               </div>
@@ -867,7 +867,7 @@ export default function SolarPackagesPricing() {
                           : "bg-white border-gray-200 hover:border-gray-300"
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1.5 sm:mb-2">
+                      <div className="flex items-center justify-between mb-1 sm:mb-2">
                         <div
                           className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center ${
                             isSelected ? "bg-[#005ea6] text-white" : "bg-slate-100 text-gray-600"
@@ -876,7 +876,7 @@ export default function SolarPackagesPricing() {
                           <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </div>
                         <span
-                          className={`text-[8.5px] sm:text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ${
+                          className={`hidden sm:inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ${
                             isSelected ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-600"
                           }`}
                         >
@@ -887,7 +887,7 @@ export default function SolarPackagesPricing() {
                         <div className="font-black text-xs sm:text-sm text-[#0c2340] leading-tight">
                           {item.label}
                         </div>
-                        <div className="text-[9.5px] sm:text-[11px] text-gray-500 font-medium mt-0.5">
+                        <div className="hidden sm:block text-[11px] text-gray-500 font-medium mt-0.5">
                           {item.desc}
                         </div>
                       </div>
@@ -921,7 +921,7 @@ export default function SolarPackagesPricing() {
                       >
                         <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
                         <span
-                          className={`text-[9.5px] sm:text-[10.5px] ${
+                          className={`hidden sm:block text-[10.5px] ${
                             qCapacity === cap.id ? "text-blue-200" : "text-gray-500"
                           }`}
                         >
@@ -950,7 +950,7 @@ export default function SolarPackagesPricing() {
                       >
                         <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
                         <span
-                          className={`text-[9.5px] sm:text-[10.5px] ${
+                          className={`hidden sm:block text-[10.5px] ${
                             qCapacity === cap.id ? "text-blue-100" : "text-gray-500"
                           }`}
                         >

@@ -128,7 +128,8 @@ export default function SolarPackagesPricing() {
         inverter = "3 kW High Efficiency Single-Phase Grid-Tie Inverter (GTI)";
         if (qBrand === "amric") gross = 160000;
         else if (qBrand === "utl") gross = 170000;
-        else gross = 175000;
+        else if (qBrand === "luminous") gross = 175000;
+        else gross = 185000; // tata, waaree, adani
       } else {
         // 5kw
         title = "5 kW On-Grid Rooftop Solar Project (PM Surya Ghar Approved)";
@@ -138,7 +139,8 @@ export default function SolarPackagesPricing() {
         inverter = "5 kW Three-Phase / Single-Phase Grid-Tie Inverter (GTI)";
         if (qBrand === "amric") gross = 270000;
         else if (qBrand === "utl") gross = 280000;
-        else gross = 300000;
+        else if (qBrand === "luminous") gross = 300000;
+        else gross = 310000; // tata, waaree, adani
       }
     } else if (qType === "offgrid") {
       subsidy = 0;
@@ -1335,7 +1337,7 @@ export default function SolarPackagesPricing() {
                     </p>
 
                     {/* Brand Pricing Breakdown */}
-                    <div className="bg-slate-50 rounded-2xl p-4 space-y-3 mb-6 border border-gray-100">
+                    <div className="bg-slate-50 rounded-2xl p-4 space-y-2.5 mb-6 border border-gray-100">
                       <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
                         System Cost by Brand (Before Subsidy):
                       </div>
@@ -1350,6 +1352,18 @@ export default function SolarPackagesPricing() {
                       <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
                         <span className="font-extrabold text-[#0c2340]">Luminous Solar</span>
                         <span className="font-black text-gray-800">₹1,75,000</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
+                        <span className="font-extrabold text-[#0c2340]">TATA Power Solar</span>
+                        <span className="font-black text-gray-800">₹1,85,000</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
+                        <span className="font-extrabold text-[#0c2340]">Waaree Energies</span>
+                        <span className="font-black text-gray-800">₹1,85,000</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
+                        <span className="font-extrabold text-[#0c2340]">Adani Solar</span>
+                        <span className="font-black text-gray-800">₹1,85,000</span>
                       </div>
 
                       {/* Subsidy Math */}
@@ -1421,7 +1435,7 @@ export default function SolarPackagesPricing() {
                     </p>
 
                     {/* Brand Pricing Breakdown */}
-                    <div className="bg-slate-50 rounded-2xl p-4 space-y-3 mb-6 border border-gray-100">
+                    <div className="bg-slate-50 rounded-2xl p-4 space-y-2.5 mb-6 border border-gray-100">
                       <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
                         System Cost by Brand (Before Subsidy):
                       </div>
@@ -1436,6 +1450,18 @@ export default function SolarPackagesPricing() {
                       <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
                         <span className="font-extrabold text-[#0c2340]">Luminous Solar</span>
                         <span className="font-black text-gray-800">₹3,00,000</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
+                        <span className="font-extrabold text-[#0c2340]">TATA Power Solar</span>
+                        <span className="font-black text-gray-800">₹3,10,000</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
+                        <span className="font-extrabold text-[#0c2340]">Waaree Energies</span>
+                        <span className="font-black text-gray-800">₹3,10,000</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm py-1 border-b border-gray-200/60">
+                        <span className="font-extrabold text-[#0c2340]">Adani Solar</span>
+                        <span className="font-black text-gray-800">₹3,10,000</span>
                       </div>
 
                       {/* Subsidy Math */}

@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SolarHero from "@/components/solar/SolarHero";
 import SolarSolutionsCategory from "@/components/solar/SolarSolutionsCategory";
+import SolarPackagesPricing from "@/components/solar/SolarPackagesPricing";
 import WhyGoSolar from "@/components/solar/WhyGoSolar";
 import ResidentialCommercialSolar from "@/components/solar/ResidentialCommercialSolar";
 import SolarInstallationProcess from "@/components/solar/SolarInstallationProcess";
@@ -39,6 +40,9 @@ export default function SolarPage() {
 
         {/* 2. Solar Solutions Category Grid */}
         <SolarSolutionsCategory />
+
+        {/* 2.5 Authorized Brand Project Packages & Pricing (On-Grid, Off-Grid, Hybrid, Chakki) */}
+        <SolarPackagesPricing />
 
         {/* 3. Solar Hardware Essentials Showcase (Products right below Solutions) */}
         <SolarProductsShowcase />

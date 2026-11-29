@@ -13,3 +13,4 @@ Prigo Energy & Smart Home Solutions — Next-Generation Web Platform.
 - React 19
 - Tailwind CSS
 - Lucide Icons
+

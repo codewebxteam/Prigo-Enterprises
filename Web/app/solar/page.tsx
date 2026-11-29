@@ -7,7 +7,6 @@ import SolarSolutionsCategory from "@/components/solar/SolarSolutionsCategory";
 import WhyGoSolar from "@/components/solar/WhyGoSolar";
 import ResidentialCommercialSolar from "@/components/solar/ResidentialCommercialSolar";
 import SolarInstallationProcess from "@/components/solar/SolarInstallationProcess";
-import SolarProductsShowcase from "@/components/solar/SolarProductsShowcase";
 import WhyChoosePrigoSolar from "@/components/solar/WhyChoosePrigoSolar";
 import SolarFaq from "@/components/solar/SolarFaq";
 import SolarCtaBanner from "@/components/solar/SolarCtaBanner";
@@ -44,10 +43,7 @@ export default function SolarPage() {
         {/* 3. Solar Solutions Category Grid */}
         <SolarSolutionsCategory />
 
-        {/* 4. Solar Hardware Essentials Showcase */}
-        <SolarProductsShowcase />
-
-        {/* 5. Why Switch to Solar */}
+        {/* 4. Why Switch to Solar */}
         <WhyGoSolar />
 
         {/* 6. Residential & Commercial Editorial Blocks */}

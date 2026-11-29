@@ -246,6 +246,52 @@ export default function SolarPackagesPricing() {
         </div>
 
         {/* =========================================================================
+            WHAT IS INCLUDED IN EVERY PRIGO SOLAR PROJECT (COMPONENTS & STANDARDS)
+            ========================================================================= */}
+        <div className="mb-14 bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-xl">
+          <div className="max-w-2xl mb-8">
+            <span className="text-xs font-black text-orange-600 uppercase tracking-widest">
+              WHAT IS INCLUDED IN EVERY PRIGO SOLAR PROJECT
+            </span>
+            <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#0c2340] mt-1">
+              Complete Hardware, Engineering &amp; Warranty Standard
+            </h3>
+            <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1.5">
+              Every Prigo Solar installation is an end-to-end turnkey project. We supply tier-1 components, certified installation, and take care of complete DISCOM liaison &amp; subsidies.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {includedComponents.map((item, idx) => (
+              <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-gray-100 hover:border-blue-200 transition-all">
+                <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#005ea6] flex items-center justify-center font-black text-xs mb-3">
+                  0{idx + 1}
+                </div>
+                <h4 className="font-black text-sm text-[#0c2340] mb-1">{item.title}</h4>
+                <p className="text-xs text-gray-500 font-medium leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+
+            {/* Talk to Expert Card */}
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#005ea6] to-sky-700 text-white flex flex-col justify-between">
+              <div>
+                <h4 className="font-black text-sm mb-1">Need a Custom Solar Project?</h4>
+                <p className="text-xs text-blue-100 font-medium leading-relaxed">
+                  Call our certified solar engineers for free rooftop shadow analysis and ROI report.
+                </p>
+              </div>
+              <a
+                href="tel:+919876543210"
+                className="inline-flex items-center gap-2 text-xs font-black bg-white text-[#005ea6] px-4 py-2 rounded-full w-fit mt-3 hover:bg-gray-100 transition-colors"
+              >
+                <PhoneCall className="w-3.5 h-3.5" />
+                <span>+91 98765 43210</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* =========================================================================
             FEATURED: LIVE INTERACTIVE DIGITAL QUOTATION GENERATOR (OFFICIAL SLIP)
             ========================================================================= */}
         <div className="mb-16 bg-white rounded-3xl p-5 sm:p-8 lg:p-10 shadow-2xl border-2 border-blue-100 relative overflow-hidden">
@@ -1047,47 +1093,6 @@ export default function SolarPackagesPricing() {
             </div>
           </div>
         )}
-
-        {/* System Components Breakdown Box */}
-        <div className="mt-14 bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-xl">
-          <div className="max-w-2xl mb-8">
-            <span className="text-xs font-black text-orange-600 uppercase tracking-widest">
-              WHAT IS INCLUDED IN EVERY PRIGO SOLAR PROJECT
-            </span>
-            <h3 className="text-xl sm:text-2xl font-black text-[#0c2340] mt-1">
-              Complete Hardware, Engineering &amp; Warranty Standard
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {includedComponents.map((item, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-gray-100 hover:border-blue-200 transition-all">
-                <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#005ea6] flex items-center justify-center font-black text-xs mb-3">
-                  0{idx + 1}
-                </div>
-                <h4 className="font-black text-sm text-[#0c2340] mb-1">{item.title}</h4>
-                <p className="text-xs text-gray-500 font-medium leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-
-            {/* Talk to Expert Card */}
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#005ea6] to-sky-700 text-white flex flex-col justify-between">
-              <div>
-                <h4 className="font-black text-sm mb-1">Need a Custom Solar Project?</h4>
-                <p className="text-xs text-blue-100 font-medium leading-relaxed">
-                  Call our certified solar engineers for free rooftop shadow analysis and ROI report.
-                </p>
-              </div>
-              <a
-                href="tel:+919876543210"
-                className="inline-flex items-center gap-2 text-xs font-black bg-white text-[#005ea6] px-4 py-2 rounded-full w-fit mt-3 hover:bg-gray-100 transition-colors"
-              >
-                <PhoneCall className="w-3.5 h-3.5" />
-                <span>+91 98765 43210</span>
-              </a>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

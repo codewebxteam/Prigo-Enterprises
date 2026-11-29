@@ -65,27 +65,22 @@ export default function RoQuotationGenerator() {
   const [surveyPhone, setSurveyPhone] = useState<string>("");
   const [surveyAddress, setSurveyAddress] = useState<string>("");
 
-  const openSurveyModal = () => {
-    setSurveyName(customerName);
-    setSurveyPhone(customerPhone);
-    setSurveyAddress(customerCity);
-    setSurveySubmitted(false);
-    setSurveyModalOpen(true);
-  };
-
-  const handleSurveySubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSurveySubmitted(true);
+  const triggerDirectRoSurvey = (
+    name: string,
+    phone: string,
+    address: string,
+    waterSource: string = "Deep Borewell (TDS > 1000)"
+  ) => {
     const text = encodeURIComponent(
       `*FREE RO & WATER TREATMENT MACHINERY SURVEY BOOKING*\n` +
       `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
       `*Quotation Ref:* ${quoteId}\n` +
       `-----------------------------------------\n` +
       `*CUSTOMER DETAILS:*\n` +
-      `• *Full Name:* ${surveyName.trim()}\n` +
-      `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
-      `• *Installation Address:* ${surveyAddress.trim()}\n` +
-      `• *Raw Water Source:* ${surveyWaterSource}\n` +
+      `• *Full Name:* ${name.trim()}\n` +
+      `• *Mobile / WhatsApp:* ${phone.trim()}\n` +
+      `• *Installation Address:* ${address.trim()}\n` +
+      `• *Raw Water Source:* ${waterSource}\n` +
       `-----------------------------------------\n` +
       `*SELECTED MACHINERY:*\n` +
       `• *Equipment:* ${quote.title}\n` +
@@ -98,6 +93,28 @@ export default function RoQuotationGenerator() {
     if (typeof window !== "undefined") {
       window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
     }
+  };
+
+  const openSurveyModal = () => {
+    // If the customer has already filled customer details, send directly to WhatsApp without popup!
+    if (customerName.trim() && customerPhone.trim() && customerCity.trim()) {
+      triggerDirectRoSurvey(customerName, customerPhone, customerCity, surveyWaterSource);
+      return;
+    }
+    setSurveyName(customerName);
+    setSurveyPhone(customerPhone);
+    setSurveyAddress(customerCity);
+    setSurveySubmitted(false);
+    setSurveyModalOpen(true);
+  };
+
+  const handleSurveySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSurveySubmitted(true);
+    if (!customerName) setCustomerName(surveyName);
+    if (!customerPhone) setCustomerPhone(surveyPhone);
+    if (!customerCity) setCustomerCity(surveyAddress);
+    triggerDirectRoSurvey(surveyName, surveyPhone, surveyAddress, surveyWaterSource);
   };
 
   // PDF Generation State

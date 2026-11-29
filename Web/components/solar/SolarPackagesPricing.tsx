@@ -61,7 +61,40 @@ export default function SolarPackagesPricing() {
   const [surveyPhone, setSurveyPhone] = useState<string>("");
   const [surveyAddress, setSurveyAddress] = useState<string>("");
 
+  const triggerDirectSolarSurvey = (name: string, phone: string, address: string) => {
+    const brandName = getBrandDisplayName(qBrand);
+    const text = encodeURIComponent(
+      `*FREE ROOFTOP SOLAR SITE SURVEY BOOKING*\n` +
+      `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
+      `*Quotation Ref:* ${quoteId}\n` +
+      `-----------------------------------------\n` +
+      `*CUSTOMER DETAILS:*\n` +
+      `• *Full Name:* ${name.trim()}\n` +
+      `• *Mobile / WhatsApp:* ${phone.trim()}\n` +
+      `• *Installation Address:* ${address.trim()}\n` +
+      `-----------------------------------------\n` +
+      `*SELECTED SOLAR PROJECT:*\n` +
+      `• *Project:* ${quote.title}\n` +
+      `• *OEM Brand:* ${brandName}\n` +
+      `• *Array / Modules:* ${quote.panelCount} (${quote.panelWatts})\n` +
+      `• *Inverter:* ${quote.inverter}\n` +
+      `• *Battery:* ${quote.battery}\n` +
+      `• *Expected Daily Output:* ${quote.units}\n` +
+      `• *Estimated Net Investment:* ₹${quote.net.toLocaleString("en-IN")}\n` +
+      `-----------------------------------------\n` +
+      `Please contact me to confirm the date and time for our free rooftop shadow feasibility survey.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
+    }
+  };
+
   const openSurveyModal = () => {
+    // If the customer has already filled customer details, send directly to WhatsApp without showing popup!
+    if (customerName.trim() && customerPhone.trim() && customerCity.trim()) {
+      triggerDirectSolarSurvey(customerName, customerPhone, customerCity);
+      return;
+    }
     setSurveyName(customerName);
     setSurveyPhone(customerPhone);
     setSurveyAddress(customerCity);
@@ -694,31 +727,10 @@ export default function SolarPackagesPricing() {
   const handleSurveySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSurveySubmitted(true);
-    const brandName = getBrandDisplayName(qBrand);
-    const text = encodeURIComponent(
-      `*FREE ROOFTOP SOLAR SITE SURVEY BOOKING*\n` +
-      `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
-      `*Quotation Ref:* ${quoteId}\n` +
-      `-----------------------------------------\n` +
-      `*CUSTOMER DETAILS:*\n` +
-      `• *Full Name:* ${surveyName.trim()}\n` +
-      `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
-      `• *Installation Address:* ${surveyAddress.trim()}\n` +
-      `-----------------------------------------\n` +
-      `*SELECTED SOLAR PROJECT:*\n` +
-      `• *Project:* ${quote.title}\n` +
-      `• *OEM Brand:* ${brandName}\n` +
-      `• *Array / Modules:* ${quote.panelCount} (${quote.panelWatts})\n` +
-      `• *Inverter:* ${quote.inverter}\n` +
-      `• *Battery:* ${quote.battery}\n` +
-      `• *Expected Daily Output:* ${quote.units}\n` +
-      `• *Estimated Net Investment:* ₹${quote.net.toLocaleString("en-IN")}\n` +
-      `-----------------------------------------\n` +
-      `Please contact me to confirm the date and time for our free rooftop shadow feasibility survey.`
-    );
-    if (typeof window !== "undefined") {
-      window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
-    }
+    if (!customerName) setCustomerName(surveyName);
+    if (!customerPhone) setCustomerPhone(surveyPhone);
+    if (!customerCity) setCustomerCity(surveyAddress);
+    triggerDirectSolarSurvey(surveyName, surveyPhone, surveyAddress);
   };
 
   return (

@@ -57,7 +57,6 @@ export default function SolarPackagesPricing() {
   // Survey Booking Modal State
   const [surveyModalOpen, setSurveyModalOpen] = useState<boolean>(false);
   const [surveySubmitted, setSurveySubmitted] = useState<boolean>(false);
-  const [surveyRoofType, setSurveyRoofType] = useState<string>("RCC Concrete Roof");
   const [surveyName, setSurveyName] = useState<string>("");
   const [surveyPhone, setSurveyPhone] = useState<string>("");
   const [surveyAddress, setSurveyAddress] = useState<string>("");
@@ -705,7 +704,6 @@ export default function SolarPackagesPricing() {
       `• *Full Name:* ${surveyName.trim()}\n` +
       `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
       `• *Installation Address:* ${surveyAddress.trim()}\n` +
-      `• *Roof Type:* ${surveyRoofType}\n` +
       `-----------------------------------------\n` +
       `*SELECTED SOLAR PROJECT:*\n` +
       `• *Project:* ${quote.title}\n` +
@@ -2050,8 +2048,7 @@ export default function SolarPackagesPricing() {
                       `Customer: ${surveyName}\n` +
                       `Mobile: ${surveyPhone}\n` +
                       `Address: ${surveyAddress}\n` +
-                      `System: ${quote.title} (${getBrandDisplayName(qBrand)})\n` +
-                      `Roof: ${surveyRoofType}`
+                      `System: ${quote.title} (${getBrandDisplayName(qBrand)})`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -2125,20 +2122,6 @@ export default function SolarPackagesPricing() {
                       onChange={(e) => setSurveyAddress(e.target.value)}
                       className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
                     />
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-bold text-gray-700 block mb-1">Roof Type</label>
-                    <select
-                      value={surveyRoofType}
-                      onChange={(e) => setSurveyRoofType(e.target.value)}
-                      className="w-full text-xs font-bold bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
-                    >
-                      <option value="RCC Concrete Roof">Flat RCC Concrete Roof</option>
-                      <option value="Tin / Metal Shed">Tin / Metal Industrial Shed</option>
-                      <option value="Ground Mount Open Land">Ground Mount Open Land</option>
-                      <option value="Other">Other / Commercial Complex</option>
-                    </select>
                   </div>
 
                   <div className="pt-2">

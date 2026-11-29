@@ -5,7 +5,6 @@ import RoHero from "@/components/ro/RoHero";
 import RoWaterSolutions from "@/components/ro/RoWaterSolutions";
 import RoQuotationGenerator from "@/components/ro/RoQuotationGenerator";
 import RoCommercialPricing from "@/components/ro/RoCommercialPricing";
-import RoProductsShowcase from "@/components/ro/RoProductsShowcase";
 import WaterTechExplainer from "@/components/ro/WaterTechExplainer";
 import WaterSourceSelector from "@/components/ro/WaterSourceSelector";
 import RoServiceSection from "@/components/ro/RoServiceSection";
@@ -49,9 +48,6 @@ export default function RoPage() {
 
         {/* 2.5 Domestic, Commercial FRP/SS RO Plants & Machinery Pricing */}
         <RoCommercialPricing />
-
-        {/* 3. Customer Favourites (Product Showcase with Cart & Details) */}
-        <RoProductsShowcase />
 
         {/* 4. Water Technology Explainer (Interactive Purification Flow) */}
         <WaterTechExplainer />

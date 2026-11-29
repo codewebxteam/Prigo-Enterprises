@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import RoHero from "@/components/ro/RoHero";
 import RoWaterSolutions from "@/components/ro/RoWaterSolutions";
+import RoQuotationGenerator from "@/components/ro/RoQuotationGenerator";
 import RoCommercialPricing from "@/components/ro/RoCommercialPricing";
 import RoProductsShowcase from "@/components/ro/RoProductsShowcase";
 import WaterTechExplainer from "@/components/ro/WaterTechExplainer";
@@ -42,6 +43,9 @@ export default function RoPage() {
 
         {/* 2. Explore Water Solutions (4 Categories) */}
         <RoWaterSolutions />
+
+        {/* 2.4 Commercial & Industrial RO Machinery Quotation Generator */}
+        <RoQuotationGenerator />
 
         {/* 2.5 Domestic, Commercial FRP/SS RO Plants & Machinery Pricing */}
         <RoCommercialPricing />

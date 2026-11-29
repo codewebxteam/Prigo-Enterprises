@@ -15,12 +15,56 @@ import {
   Sparkles,
   HelpCircle,
   BadgeCheck,
+  X,
+  Share2,
+  Check,
 } from "lucide-react";
 
 type RoCategory = "domestic" | "frp" | "ss" | "chiller" | "atm" | "bottling";
 
 export default function RoCommercialPricing() {
   const [activeTab, setActiveTab] = useState<RoCategory>("domestic");
+
+  // Survey Booking Modal State
+  const [surveyModalOpen, setSurveyModalOpen] = useState(false);
+  const [surveyProduct, setSurveyProduct] = useState("");
+  const [surveyPrice, setSurveyPrice] = useState<number | null>(null);
+  const [surveyWaterSource, setSurveyWaterSource] = useState("Deep Borewell (TDS > 1000)");
+  const [surveyName, setSurveyName] = useState("");
+  const [surveyPhone, setSurveyPhone] = useState("");
+  const [surveyAddress, setSurveyAddress] = useState("");
+  const [surveySubmitted, setSurveySubmitted] = useState(false);
+
+  const openSurvey = (productTitle: string, price?: number) => {
+    setSurveyProduct(productTitle);
+    setSurveyPrice(price ?? null);
+    setSurveySubmitted(false);
+    setSurveyModalOpen(true);
+  };
+
+  const handleSurveySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSurveySubmitted(true);
+    const text = encodeURIComponent(
+      `*FREE RO & COMMERCIAL MACHINERY SITE SURVEY BOOKING*\n` +
+      `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
+      `-----------------------------------------\n` +
+      `*CUSTOMER DETAILS:*\n` +
+      `• *Full Name:* ${surveyName.trim()}\n` +
+      `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
+      `• *Installation Address / City:* ${surveyAddress.trim()}\n` +
+      `• *Raw Water Source:* ${surveyWaterSource}\n` +
+      `-----------------------------------------\n` +
+      `*SELECTED MACHINERY:*\n` +
+      `• *Equipment:* ${surveyProduct}\n` +
+      (surveyPrice ? `• *Price:* Rs. ${surveyPrice.toLocaleString("en-IN")}/-\n` : "") +
+      `-----------------------------------------\n` +
+      `Please schedule a site feasibility inspection & raw water TDS test.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
+    }
+  };
 
   // 1. Domestic RO Models
   const domesticModels = [
@@ -303,13 +347,13 @@ export default function RoCommercialPricing() {
                     </div>
                   </div>
 
-                  <Link
-                    href="#book-service"
-                    className="w-full py-2.5 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                  <button
+                    onClick={() => openSurvey(item.name + " (" + item.capacity + ")", item.price)}
+                    className="w-full py-2.5 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                   >
-                    <span>Order / Book Demo</span>
+                    <span>Book Installation Survey</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </button>
                 </div>
               ))}
             </div>
@@ -361,13 +405,13 @@ export default function RoCommercialPricing() {
                     </div>
                   </div>
 
-                  <Link
-                    href="#book-service"
-                    className="w-full py-2 px-3 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                  <button
+                    onClick={() => openSurvey(`Commercial FRP RO Plant: ${plant.capacity}`, plant.price)}
+                    className="w-full py-2 px-3 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                   >
-                    <span>Get Plant Quotation</span>
+                    <span>Book Site Survey for {plant.capacity}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </button>
                 </div>
               ))}
             </div>
@@ -424,13 +468,13 @@ export default function RoCommercialPricing() {
                     </div>
                   </div>
 
-                  <Link
-                    href="#book-service"
-                    className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#005ea6] to-sky-700 hover:opacity-95 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                  <button
+                    onClick={() => openSurvey(plant.capacity, plant.price)}
+                    className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#005ea6] to-sky-700 hover:opacity-95 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                   >
-                    <span>Request SS Plant Drawing &amp; Quote</span>
+                    <span>Book Site Survey for {plant.capacity}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </button>
                 </div>
               ))}
             </div>
@@ -503,13 +547,13 @@ export default function RoCommercialPricing() {
                     </div>
                   </div>
 
-                  <Link
-                    href="#book-service"
-                    className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                  <button
+                    onClick={() => openSurvey(`Commercial AC Water Chiller: ${c.ton}`, c.price)}
+                    className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                   >
-                    <span>Order Water Chiller</span>
+                    <span>Book Site Survey for {c.ton}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </button>
                 </div>
               ))}
             </div>
@@ -569,13 +613,13 @@ export default function RoCommercialPricing() {
                     </div>
                   </div>
 
-                  <Link
-                    href="#book-service"
-                    className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                  <button
+                    onClick={() => openSurvey(atm.name, atm.price)}
+                    className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                   >
-                    <span>Order Water ATM Kiosk</span>
+                    <span>Book Site Survey for {atm.name}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </button>
                 </div>
               ))}
             </div>
@@ -635,13 +679,13 @@ export default function RoCommercialPricing() {
                     </div>
                   </div>
 
-                  <Link
-                    href="#book-service"
-                    className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                  <button
+                    onClick={() => openSurvey(m.name, m.price)}
+                    className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                   >
-                    <span>Request Machinery Specs</span>
+                    <span>Book Site Survey for {m.name}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </button>
                 </div>
               ))}
             </div>
@@ -671,16 +715,168 @@ export default function RoCommercialPricing() {
               <PhoneCall className="w-4 h-4" />
               <span>Call +91 9936992282</span>
             </a>
-            <Link
-              href="#ro-quotation-generator"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-orange-500 text-white font-bold text-xs sm:text-sm shadow-md hover:bg-orange-600 transition-colors"
+            <button
+              onClick={() => openSurvey("Turnkey Commercial Water Plant Consultation")}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-orange-500 text-white font-bold text-xs sm:text-sm shadow-md hover:bg-orange-600 transition-colors cursor-pointer"
             >
               <span>Get Plant Quotation &amp; Survey</span>
               <ArrowRight className="w-4 h-4" />
-            </Link>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Free Site & Water Quality Survey Modal */}
+      {surveyModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => {
+                setSurveyModalOpen(false);
+                setSurveySubmitted(false);
+              }}
+              className="absolute top-5 right-5 text-gray-400 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {surveySubmitted ? (
+              <div className="text-center py-6">
+                <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Check className="w-8 h-8 stroke-[3]" />
+                </div>
+                <h3 className="text-2xl font-black text-[#0c2340] mb-2">Survey Booked Successfully!</h3>
+                <p className="text-xs sm:text-sm text-gray-600 font-medium leading-relaxed mb-6">
+                  Thank you! Your survey booking for <strong>{surveyProduct}</strong> has been
+                  forwarded to our technical water engineering team on WhatsApp (+91 9936992282).
+                </p>
+                <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-xs text-left mb-6">
+                  <div className="font-bold text-[#0c2340] mb-1">Direct Technical Support:</div>
+                  <div className="text-gray-600">
+                    Phone / WhatsApp: <strong className="text-[#005ea6]">+91 9936992282, +91 9336313866</strong>
+                  </div>
+                  <div className="text-gray-600">
+                    Email: <strong>jantabazarfiltration@gmail.com</strong>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={`https://wa.me/919936992282?text=${encodeURIComponent(
+                      `*WATER QUALITY & SITE SURVEY CONFIRMATION*\n` +
+                      `Customer: ${surveyName}\n` +
+                      `Mobile: ${surveyPhone}\n` +
+                      `Address: ${surveyAddress}\n` +
+                      `Product: ${surveyProduct}\n` +
+                      (surveyPrice ? `Price: Rs. ${surveyPrice.toLocaleString("en-IN")}/-\n` : "") +
+                      `Water Source: ${surveyWaterSource}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Open WhatsApp Chat Again</span>
+                  </a>
+
+                  <button
+                    onClick={() => {
+                      setSurveyModalOpen(false);
+                      setSurveySubmitted(false);
+                    }}
+                    className="w-full py-3 rounded-full bg-[#0c2340] text-white font-black text-xs hover:bg-black transition-colors cursor-pointer"
+                  >
+                    Close Window
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="mb-5">
+                  <span className="text-[10px] font-black uppercase text-orange-600 tracking-wider">
+                    MK JANTABAZAR EQUIPMENT PVT. LTD.
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black text-[#0c2340] mt-0.5">
+                    Schedule Free Water &amp; Site Survey
+                  </h3>
+                  <p className="text-xs text-gray-500 font-medium mt-1">
+                    Selected: <strong>{surveyProduct}</strong>
+                    {surveyPrice && (
+                      <span className="text-[#005ea6] ml-1 font-bold">
+                        (Rs. {surveyPrice.toLocaleString("en-IN")}/-)
+                      </span>
+                    )}
+                  </p>
+                </div>
+
+                <form onSubmit={handleSurveySubmit} className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">
+                      Raw Water Source
+                    </label>
+                    <select
+                      value={surveyWaterSource}
+                      onChange={(e) => setSurveyWaterSource(e.target.value)}
+                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
+                    >
+                      <option value="Deep Borewell (TDS > 1000)">Deep Borewell (TDS &gt; 1000)</option>
+                      <option value="Groundwater / Shallow Tube-well">Groundwater / Shallow Tube-well</option>
+                      <option value="Municipal / Nagar Nigam Supply">Municipal / Nagar Nigam Supply</option>
+                      <option value="Industrial Hard / Saline Water">Industrial Hard / Saline Water</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Ramesh Kumar"
+                      value={surveyName}
+                      onChange={(e) => setSurveyName(e.target.value)}
+                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">Mobile / WhatsApp Number *</label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="10-digit mobile number"
+                      value={surveyPhone}
+                      onChange={(e) => setSurveyPhone(e.target.value)}
+                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">Installation Address / City *</label>
+                    <textarea
+                      required
+                      rows={2}
+                      placeholder="e.g. Kasia, Kushinagar, Gorakhpur (UP)"
+                      value={surveyAddress}
+                      onChange={(e) => setSurveyAddress(e.target.value)}
+                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6] resize-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
+                  >
+                    Confirm Survey &amp; Send on WhatsApp
+                  </button>
+                  <p className="text-[10px] text-gray-400 text-center">
+                    Direct instant WhatsApp notification to +91 9936992282
+                  </p>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

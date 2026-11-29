@@ -660,13 +660,17 @@ export default function HomePlansExplorer() {
                               </div>
                             </td>
                             <td className="py-4 px-4 text-center">
-                              <Link
-                                href="#book-service"
-                                className="inline-flex items-center gap-1 bg-[#005ea6] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-xs hover:bg-[#004880]"
+                              <button
+                                onClick={() =>
+                                  openSurvey(
+                                    `Off-Grid Solar System: ${item.capacity} (${item.batterySpec})`
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 bg-[#005ea6] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-xs hover:bg-[#004880] cursor-pointer"
                               >
-                                <span>Get Quote</span>
+                                <span>Book Survey</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </Link>
+                              </button>
                             </td>
                           </tr>
                         );
@@ -733,13 +737,17 @@ export default function HomePlansExplorer() {
                           </div>
                         </div>
 
-                        <Link
-                          href="#book-service"
-                          className="w-full py-3 px-6 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all"
+                        <button
+                          onClick={() =>
+                            openSurvey(
+                              `Hybrid Solar System: ${item.capacity} (Grid Export + Battery Backup)`
+                            )
+                          }
+                          className="w-full py-3 px-6 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
                         >
-                          <span>Select {item.capacity}</span>
+                          <span>Book Site Survey for {item.capacity}</span>
                           <ArrowRight className="w-4 h-4" />
-                        </Link>
+                        </button>
                       </div>
                     );
                   })}
@@ -801,13 +809,17 @@ export default function HomePlansExplorer() {
                           </div>
                         </div>
 
-                        <Link
-                          href="#book-service"
-                          className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity"
+                        <button
+                          onClick={() =>
+                            openSurvey(
+                              `Solar Atta Chakki System: ${item.capacity} (${item.motor})`
+                            )
+                          }
+                          className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
                         >
-                          <span>Inquire Atta Chakki Setup</span>
+                          <span>Book Site Survey for {item.capacity}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
+                        </button>
                       </div>
                     );
                   })}
@@ -937,13 +949,17 @@ export default function HomePlansExplorer() {
                         </div>
                       </div>
 
-                      <Link
-                        href="#book-service"
-                        className="w-full py-2.5 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors"
+                      <button
+                        onClick={() =>
+                          openSurvey(
+                            `Domestic RO: ${item.name} (${item.capacity}) - ₹${item.price.toLocaleString("en-IN")}`
+                          )
+                        }
+                        className="w-full py-2.5 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                       >
-                        <span>Book Installation</span>
+                        <span>Book Site Survey for {item.name}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -991,13 +1007,17 @@ export default function HomePlansExplorer() {
                         </div>
                       </div>
 
-                      <Link
-                        href="#book-service"
-                        className="w-full py-2 px-3 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                      <button
+                        onClick={() =>
+                          openSurvey(
+                            `Commercial FRP RO Plant: ${plant.cap} - ₹${plant.price.toLocaleString("en-IN")}`
+                          )
+                        }
+                        className="w-full py-2 px-3 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                       >
-                        <span>Get Plant Quote</span>
+                        <span>Book Site Survey for {plant.cap}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -1053,13 +1073,17 @@ export default function HomePlansExplorer() {
                         </div>
                       </div>
 
-                      <Link
-                        href="#book-service"
-                        className="w-full py-2.5 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                      <button
+                        onClick={() =>
+                          openSurvey(
+                            `Stainless Steel (SS) RO Plant: ${plant.cap} - ₹${plant.price.toLocaleString("en-IN")}`
+                          )
+                        }
+                        className="w-full py-2.5 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                       >
-                        <span>Request SS Plant Drawing</span>
+                        <span>Book Site Survey for {plant.cap}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -1120,13 +1144,17 @@ export default function HomePlansExplorer() {
                         </div>
                       </div>
 
-                      <Link
-                        href="#book-service"
-                        className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors"
+                      <button
+                        onClick={() =>
+                          openSurvey(
+                            `Commercial Water Chiller: ${c.name} - ₹${c.price.toLocaleString("en-IN")}`
+                          )
+                        }
+                        className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                       >
-                        <span>Order Water Chiller</span>
+                        <span>Book Site Survey for {c.name}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -1183,13 +1211,17 @@ export default function HomePlansExplorer() {
                         </div>
                       </div>
 
-                      <Link
-                        href="#book-service"
-                        className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors"
+                      <button
+                        onClick={() =>
+                          openSurvey(
+                            `Water ATM System: ${atm.name} - ₹${atm.price.toLocaleString("en-IN")}`
+                          )
+                        }
+                        className="w-full py-3 px-4 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                       >
-                        <span>Inquire Water ATM Kiosk</span>
+                        <span>Book Site Survey for {atm.name}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -1240,13 +1272,17 @@ export default function HomePlansExplorer() {
                         </p>
                       </div>
 
-                      <Link
-                        href="#book-service"
-                        className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity"
+                      <button
+                        onClick={() =>
+                          openSurvey(
+                            `Automatic Bottling & Packaging: ${m.name} - ₹${m.price.toLocaleString("en-IN")}`
+                          )
+                        }
+                        className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
                       >
-                        <span>Request Machine Specs</span>
+                        <span>Book Site Survey for {m.name}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   ))}
                 </div>

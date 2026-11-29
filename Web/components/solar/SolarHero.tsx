@@ -38,17 +38,17 @@ export default function SolarHero() {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
               <Link
-                href="#quote"
+                href="#packages"
                 className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-[#F47721] to-[#e06616] hover:from-[#e06616] hover:to-[#cb570d] text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-full shadow-lg shadow-orange-500/25 hover:shadow-orange-500/35 transition-all duration-200 transform hover:-translate-y-0.5"
               >
-                <span>Get a Solar Quote</span>
+                <span>View Official Quotations</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </Link>
               <Link
-                href="#products"
+                href="#packages"
                 className="inline-flex items-center justify-center gap-2 border border-[#0786B9] text-[#0786B9] hover:bg-[#0786B9]/5 font-bold text-sm sm:text-base px-7 py-3.5 rounded-full transition-colors duration-200"
               >
-                <span>Explore Solar Products</span>
+                <span>Calculate Govt Subsidy</span>
               </Link>
             </div>
 

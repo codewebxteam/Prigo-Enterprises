@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SolarQuotationHeader from "@/components/solar/SolarQuotationHeader";
 import SolarHero from "@/components/solar/SolarHero";
-import SolarSolutionsCategory from "@/components/solar/SolarSolutionsCategory";
 import SolarPackagesPricing from "@/components/solar/SolarPackagesPricing";
+import SolarSolutionsCategory from "@/components/solar/SolarSolutionsCategory";
 import WhyGoSolar from "@/components/solar/WhyGoSolar";
 import ResidentialCommercialSolar from "@/components/solar/ResidentialCommercialSolar";
 import SolarInstallationProcess from "@/components/solar/SolarInstallationProcess";
@@ -33,16 +34,19 @@ export default function SolarPage() {
       {/* Reused Global Navigation Header */}
       <Header />
 
+      {/* Official Solar Quotation & Proposal Top Action Bar */}
+      <SolarQuotationHeader />
+
       {/* Main Solar Page Flow */}
       <main className="flex-grow">
         {/* 1. Solar Hero Section */}
         <SolarHero />
 
-        {/* 2. Solar Solutions Category Grid */}
-        <SolarSolutionsCategory />
-
-        {/* 2.5 Authorized Brand Project Packages & Pricing (On-Grid, Off-Grid, Hybrid, Chakki) */}
+        {/* 2. Official Solar Project Quotation Proposal & Live Estimate Generator */}
         <SolarPackagesPricing />
+
+        {/* 3. Solar Solutions Category Grid */}
+        <SolarSolutionsCategory />
 
         {/* 3. Solar Hardware Essentials Showcase (Products right below Solutions) */}
         <SolarProductsShowcase />

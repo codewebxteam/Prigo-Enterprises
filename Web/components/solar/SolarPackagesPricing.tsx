@@ -16,12 +16,22 @@ import {
   TrendingDown,
   PhoneCall,
   Wheat,
+  Printer,
+  Share2,
+  Calendar,
+  FileText,
+  BadgeCheck,
 } from "lucide-react";
 
 type ProjectType = "ongrid" | "offgrid" | "hybrid" | "chakki";
 
 export default function SolarPackagesPricing() {
   const [activeType, setActiveType] = useState<ProjectType>("ongrid");
+
+  // Quotation Generator States
+  const [qType, setQType] = useState<ProjectType>("ongrid");
+  const [qCapacity, setQCapacity] = useState<string>("3kw");
+  const [qBrand, setQBrand] = useState<string>("amric");
 
   // Authorized Brands
   const authorizedBrands = [
@@ -42,29 +52,185 @@ export default function SolarPackagesPricing() {
     { title: "GI Structure & BOS", desc: "Hot-Dip Galvanized Purlin, Rafter, ACDB, DCDB, Earthing, LA & Wire" },
   ];
 
+  // Quotation Pricing Lookup Logic
+  const getQuoteDetails = () => {
+    let title = "";
+    let gross = 0;
+    let subsidy = 0;
+    let units = "";
+    let monthlySavings = "";
+    let battery = "None (Grid Connected)";
+    let inverter = "Grid-Tie Inverter (GTI)";
+
+    if (qType === "ongrid") {
+      subsidy = 108000;
+      if (qCapacity === "3kw") {
+        title = "3 kW On-Grid Rooftop Solar Project";
+        units = "12 to 15 Units/Day (~400 Units/Month)";
+        monthlySavings = "₹2,800 to ₹3,500 / Month";
+        inverter = "3 kW High Efficiency Grid-Tie Inverter (GTI)";
+        if (qBrand === "amric") gross = 160000;
+        else if (qBrand === "utl") gross = 170000;
+        else gross = 175000;
+      } else {
+        // 5kw
+        title = "5 kW On-Grid Rooftop Solar Project";
+        units = "20 to 25 Units/Day (~700 Units/Month)";
+        monthlySavings = "₹5,000 to ₹6,500 / Month";
+        inverter = "5 kW Three-Phase / Single-Phase GTI";
+        if (qBrand === "amric") gross = 270000;
+        else if (qBrand === "utl") gross = 280000;
+        else gross = 300000;
+      }
+    } else if (qType === "offgrid") {
+      subsidy = 0;
+      inverter = "Pure Sine Wave Off-Grid Solar PCU";
+      if (qCapacity === "3kw") {
+        title = "3 kW Off-Grid Solar System with Batteries";
+        units = "12 to 15 Units/Day + 24x7 Battery Backup";
+        monthlySavings = "Zero Power-Cut Disruptions";
+        battery = "4x 150Ah C10 Tall Tubular Solar Batteries";
+        if (qBrand === "amric") gross = 150000;
+        else if (qBrand === "utl") gross = 160000;
+        else if (qBrand === "luminous") gross = 170000;
+        else gross = 185000; // tata, waaree, adani
+      } else if (qCapacity === "5kw") {
+        title = "5 kW Off-Grid Solar System with Batteries";
+        units = "20 to 25 Units/Day + Heavy Load Backup";
+        monthlySavings = "Complete Grid Independence";
+        battery = "8x 150Ah C10 Tall Tubular Solar Batteries";
+        if (qBrand === "amric") gross = 235000;
+        else if (qBrand === "utl") gross = 250000;
+        else if (qBrand === "luminous") gross = 270000;
+        else gross = 280000; // tata, waaree, adani
+      } else {
+        // 10kw
+        title = "10 kW Industrial Off-Grid Solar System";
+        units = "40 to 50 Units/Day";
+        monthlySavings = "Custom Commercial Bank";
+        battery = "Heavy Industrial Battery Bank (Tubular / Lithium)";
+        gross = 520000;
+      }
+    } else if (qType === "hybrid") {
+      subsidy = 0; // standard commercial estimate
+      inverter = "Smart Multi-Mode Hybrid Solar Inverter";
+      if (qCapacity === "3kw") {
+        title = "3 kW Hybrid Solar System (Grid + Battery)";
+        units = "Powers Home + Battery Charge + Grid Export";
+        monthlySavings = "Best of Both Worlds";
+        battery = "150Ah Solar Battery Storage";
+        if (qBrand === "amric") gross = 205000;
+        else if (qBrand === "utl") gross = 220000;
+        else if (qBrand === "luminous") gross = 240000;
+        else gross = 260000; // adani, tata, waaree
+      } else {
+        // 5kw
+        title = "5 kW Hybrid Solar System (Grid + Battery)";
+        units = "Heavy Load Multi-Mode Solar Operation";
+        monthlySavings = "High Capacity Hybrid Flow";
+        battery = "High-Capacity Battery Bank Included";
+        if (qBrand === "amric") gross = 295000;
+        else if (qBrand === "utl") gross = 320000;
+        else if (qBrand === "luminous") gross = 328000;
+        else gross = 350000; // adani, tata, waaree
+      }
+    } else {
+      // chakki
+      subsidy = 0;
+      battery = "Direct Drive via Nextbrio VFD (Zero Battery Required)";
+      inverter = "Nextbrio High-Torque Variable Frequency Drive (VFD)";
+      if (qCapacity === "7.5kw") {
+        title = "7.5 kW Solar Atta Chakki / Agri VFD Project";
+        units = "Runs 5 HP to 7.5 HP 3-Phase Electric Motor";
+        monthlySavings = "100% Diesel Free (~₹25,000/mo saved)";
+        if (qBrand === "amric") gross = 235000;
+        else if (qBrand === "utl") gross = 250000;
+        else gross = 270000;
+      } else if (qCapacity === "10kw") {
+        title = "10 kW Solar Atta Chakki / Flour Mill Project";
+        units = "Runs 10 HP Continuous Flour Mill Motor";
+        monthlySavings = "Zero Commercial Power Tariff";
+        if (qBrand === "amric") gross = 340000;
+        else if (qBrand === "utl") gross = 360000;
+        else gross = 375000;
+      } else {
+        // 15kw
+        title = "15 kW Industrial Solar Atta Chakki & Expeller";
+        units = "Runs 15 HP Heavy Mill + Oil Expeller Line";
+        monthlySavings = "Commercial Agri Industry Independence";
+        if (qBrand === "amric") gross = 475000;
+        else if (qBrand === "utl") gross = 500000;
+        else gross = 520000;
+      }
+    }
+
+    const net = gross - subsidy;
+    return { title, gross, subsidy, net, units, monthlySavings, battery, inverter };
+  };
+
+  const quote = getQuoteDetails();
+
+  const handlePrint = () => {
+    if (typeof window !== "undefined") {
+      window.print();
+    }
+  };
+
+  const handleWhatsAppQuote = () => {
+    if (typeof window !== "undefined") {
+      const brandName =
+        qBrand === "amric"
+          ? "Amric Solar"
+          : qBrand === "utl"
+          ? "UTL / Fujiyama"
+          : qBrand === "luminous"
+          ? "Luminous Solar"
+          : qBrand === "tata"
+          ? "TATA Power Solar"
+          : qBrand === "waaree"
+          ? "Waaree Energies"
+          : "Adani Solar";
+
+      const text = encodeURIComponent(
+        `*Prigo Energy — Official Solar Quotation*\n\n` +
+          `*Project:* ${quote.title}\n` +
+          `*Selected Brand:* ${brandName}\n` +
+          `*Gross System Cost:* ₹${quote.gross.toLocaleString("en-IN")}\n` +
+          (quote.subsidy > 0 ? `*PM Surya Ghar Subsidy:* -₹${quote.subsidy.toLocaleString("en-IN")}\n` : "") +
+          `*Net Customer Payable:* ₹${quote.net.toLocaleString("en-IN")}*\n\n` +
+          `*Expected Output:* ${quote.units}\n` +
+          `*Battery:* ${quote.battery}\n` +
+          `*Inverter/Drive:* ${quote.inverter}\n\n` +
+          `*Includes:* DCR Panels, Galvanized GI Structure, ACDB/DCDB, Earthing, LA & Full Discom Liaison.\n` +
+          `*Warranty:* 25-Year Panel Performance Guarantee.\n\n` +
+          `*View Full Quotation & Proposal Link:*\n${window.location.href}`
+      );
+      window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
+    }
+  };
+
   return (
-    <section className="relative w-full py-16 sm:py-24 bg-gradient-to-b from-[#f7faff] via-white to-[#f7faff]" id="packages">
+    <section className="relative w-full py-12 sm:py-20 bg-gradient-to-b from-[#f7faff] via-white to-[#f7faff]" id="packages">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200/80 text-orange-600 text-xs font-black tracking-wider uppercase mb-3 shadow-xs">
             <Sparkles className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
-            <span>PRIGO AUTHORIZED SOLAR PRICING</span>
+            <span>PRIGO ENERGY • OFFICIAL DIGITAL QUOTATION &amp; ESTIMATE</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0c2340] tracking-tight leading-[1.15] mb-4">
-            Transparent Solar Packages. <br />
-            <span className="text-[#005ea6]">Top Brands</span> &amp; <span className="text-orange-500">Govt Subsidy.</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#0c2340] tracking-tight leading-[1.15] mb-3">
+            Solar Project Quotations &amp; <span className="text-[#005ea6]">Estimates.</span>
           </h2>
 
-          <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
-            Real manufacturer-backed rates for On-Grid, Off-Grid, Hybrid, and Agricultural Atta Chakki installations.
-            Full package includes Tier-1 panels, inverters, structure, cabling, and complete liaison.
+          <p className="text-xs sm:text-sm md:text-base text-gray-600 font-medium leading-relaxed max-w-2xl mx-auto">
+            Review genuine manufacturer-backed quotations across Tata, Adani, Waaree, Luminous, UTL &amp; Amric.
+            Calculate your PM Surya Ghar direct government subsidy and share or download an instant formal proposal.
           </p>
 
           {/* Authorized Partner Marquee / Pills */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mr-2">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mr-1">
               Authorized Brands:
             </span>
             {authorizedBrands.map((b, idx) => (
@@ -77,6 +243,264 @@ export default function SolarPackagesPricing() {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* =========================================================================
+            FEATURED: LIVE INTERACTIVE DIGITAL QUOTATION GENERATOR (OFFICIAL SLIP)
+            ========================================================================= */}
+        <div className="mb-16 bg-white rounded-3xl p-5 sm:p-8 lg:p-10 shadow-2xl border-2 border-blue-100 relative overflow-hidden">
+          {/* Top Label */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-gray-200 gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <FileText className="w-5 h-5 text-[#005ea6]" />
+                <h3 className="text-xl sm:text-2xl font-black text-[#0c2340]">
+                  Instant Solar Quotation &amp; Estimate Generator
+                </h3>
+              </div>
+              <p className="text-xs text-gray-500 font-semibold">
+                Select your required project type, system capacity, and brand to generate an instant official estimate.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={handlePrint}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-gray-800 font-bold text-xs transition-colors cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5 text-gray-600" />
+                <span>Print Quotation</span>
+              </button>
+
+              <button
+                onClick={handleWhatsAppQuote}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share on WhatsApp</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Selectors Bar */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-6 p-4 rounded-2xl bg-[#f8fbfe] border border-blue-50">
+            {/* 1. Project Type Selector */}
+            <div>
+              <label className="text-xs font-black text-gray-600 uppercase tracking-wider block mb-2">
+                1. System Type
+              </label>
+              <select
+                value={qType}
+                onChange={(e) => {
+                  const val = e.target.value as ProjectType;
+                  setQType(val);
+                  if (val === "chakki") setQCapacity("7.5kw");
+                  else setQCapacity("3kw");
+                }}
+                className="w-full text-xs sm:text-sm font-bold bg-white text-gray-800 border border-gray-300 rounded-xl p-2.5 focus:outline-none focus:border-[#005ea6] shadow-xs"
+              >
+                <option value="ongrid">⚡ On-Grid (PM Surya Ghar Subsidy)</option>
+                <option value="offgrid">🔋 Off-Grid (150Ah Battery Backup)</option>
+                <option value="hybrid">🔄 Hybrid (Grid + Battery)</option>
+                <option value="chakki">🌾 Solar Atta Chakki (VFD)</option>
+              </select>
+            </div>
+
+            {/* 2. Capacity Selector */}
+            <div>
+              <label className="text-xs font-black text-gray-600 uppercase tracking-wider block mb-2">
+                2. System Capacity
+              </label>
+              <select
+                value={qCapacity}
+                onChange={(e) => setQCapacity(e.target.value)}
+                className="w-full text-xs sm:text-sm font-bold bg-white text-gray-800 border border-gray-300 rounded-xl p-2.5 focus:outline-none focus:border-[#005ea6] shadow-xs"
+              >
+                {qType === "chakki" ? (
+                  <>
+                    <option value="7.5kw">7.5 kW Project (5–7.5 HP Motor)</option>
+                    <option value="10kw">10 kW Project (10 HP Atta Chakki)</option>
+                    <option value="15kw">15 kW Project (15 HP Heavy Mill + Expeller)</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="3kw">3 kW System (12–15 Units/Day • 2-3 BHK)</option>
+                    <option value="5kw">5 kW System (20–25 Units/Day • Villas &amp; ACs)</option>
+                    {qType === "offgrid" && <option value="10kw">10 kW Commercial Bank</option>}
+                  </>
+                )}
+              </select>
+            </div>
+
+            {/* 3. Brand Selector */}
+            <div>
+              <label className="text-xs font-black text-gray-600 uppercase tracking-wider block mb-2">
+                3. Preferred Brand
+              </label>
+              <select
+                value={qBrand}
+                onChange={(e) => setQBrand(e.target.value)}
+                className="w-full text-xs sm:text-sm font-bold bg-white text-gray-800 border border-gray-300 rounded-xl p-2.5 focus:outline-none focus:border-[#005ea6] shadow-xs"
+              >
+                <option value="amric">Amric Solar</option>
+                <option value="utl">UTL / Fujiyama</option>
+                <option value="luminous">Luminous Solar</option>
+                {qType !== "chakki" && (
+                  <>
+                    <option value="tata">TATA Power Solar</option>
+                    <option value="waaree">Waaree Energies</option>
+                    <option value="adani">Adani Solar</option>
+                  </>
+                )}
+              </select>
+            </div>
+          </div>
+
+          {/* THE FORMAL QUOTATION SLIP / DOCUMENT VIEW */}
+          <div className="bg-gradient-to-b from-[#fbfcff] to-white rounded-2xl p-6 sm:p-8 border-2 border-dashed border-blue-200 relative shadow-sm">
+            {/* Header of Quotation Letter */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-200 gap-3">
+              <div>
+                <span className="text-[11px] font-black text-orange-600 tracking-widest uppercase">
+                  PRIGO ENERGY SOLUTIONS • ESTIMATE PROPOSAL
+                </span>
+                <h4 className="text-lg sm:text-xl font-black text-[#0c2340] mt-0.5">{quote.title}</h4>
+              </div>
+
+              <div className="text-left sm:text-right">
+                <span className="text-xs text-gray-500 font-semibold block">Quotation Ref: #PRIGO-SLR-QTN-2026</span>
+                <span className="text-xs text-emerald-600 font-bold">Status: Official Verified Price</span>
+              </div>
+            </div>
+
+            {/* Pricing Summary Columns */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6 text-center divide-y sm:divide-y-0 sm:divide-x divide-gray-100">
+              <div className="p-3">
+                <span className="text-xs text-gray-500 font-bold block uppercase mb-1">Gross System Cost</span>
+                <span className="text-2xl sm:text-3xl font-black text-[#0c2340]">
+                  ₹{quote.gross.toLocaleString("en-IN")}
+                </span>
+                <span className="text-[11px] text-gray-400 block mt-0.5">Hardware + Installation + Taxes</span>
+              </div>
+
+              <div className="p-3">
+                <span className="text-xs text-green-700 font-bold block uppercase mb-1">PM Surya Ghar Subsidy</span>
+                <span className="text-2xl sm:text-3xl font-black text-green-600">
+                  {quote.subsidy > 0 ? `- ₹${quote.subsidy.toLocaleString("en-IN")}` : "Direct Commercial"}
+                </span>
+                <span className="text-[11px] text-green-700 font-semibold block mt-0.5">
+                  {quote.subsidy > 0 ? "Credited Directly to Your Bank" : "Eligible for 40% Accelerated Deprec."}
+                </span>
+              </div>
+
+              <div className="p-3 bg-blue-50/60 rounded-2xl">
+                <span className="text-xs text-[#005ea6] font-black block uppercase mb-1">Net Customer Investment</span>
+                <span className="text-3xl sm:text-4xl font-black text-[#005ea6]">
+                  ₹{quote.net.toLocaleString("en-IN")}*
+                </span>
+                <span className="text-[11px] text-blue-900 font-bold block mt-0.5">Net Effective Payable</span>
+              </div>
+            </div>
+
+            {/* Bill of Materials (BOM) & Scope of Work */}
+            <div className="border-t border-gray-200 pt-5">
+              <h5 className="text-xs font-black text-gray-700 uppercase tracking-wider mb-3">
+                Scope of Work &amp; Bill of Materials (BOM):
+              </h5>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-gray-700">
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Solar Panels:</strong> High-efficiency Tier-1 DCR / Non-DCR Mono PERC Panels ({qBrand.toUpperCase()})
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Inverter / Power Unit:</strong> {quote.inverter}
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Energy Storage / Backup:</strong> {quote.battery}
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Structure:</strong> Heavy-Duty Hot-Dip Galvanized Iron (GI Purlin &amp; Rafter) rated for 150 km/h wind
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Electrical Balance of System:</strong> ACDB &amp; DCDB with MCB/SPD, 4 sq mm Solar DC Cables, Chemical Earthing &amp; Lightning Arrester
+                  </span>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Engineering &amp; Approvals:</strong> Full DISCOM Net-Metering application, inspection, testing, and commissioning support
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Benefits & Guarantees */}
+            <div className="mt-5 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-4 text-gray-600 font-semibold">
+                <span className="flex items-center gap-1.5 text-blue-900 font-extrabold">
+                  <BadgeCheck className="w-4 h-4 text-[#005ea6]" />
+                  25-Year Panel Performance Warranty
+                </span>
+                <span className="flex items-center gap-1.5 text-blue-900 font-extrabold">
+                  <BadgeCheck className="w-4 h-4 text-[#005ea6]" />
+                  5-Year Inverter / VFD Warranty
+                </span>
+                <span className="flex items-center gap-1.5 text-emerald-800 font-extrabold">
+                  <BadgeCheck className="w-4 h-4 text-emerald-600" />
+                  Expected Output: {quote.units}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleWhatsAppQuote}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Send Quotation to WhatsApp</span>
+                </button>
+
+                <Link
+                  href="#book-service"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white font-bold text-xs shadow-xs transition-colors"
+                >
+                  <span>Accept &amp; Book Survey</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* =========================================================================
+            DETAILED PROJECT TYPE TABS & BRAND COMPARISON MATRICES
+            ========================================================================= */}
+        <div className="mb-8 text-center max-w-2xl mx-auto">
+          <span className="text-xs font-black text-orange-600 uppercase tracking-widest block mb-1">
+            EXPLORE ALL PLANS SIDE-BY-SIDE
+          </span>
+          <h3 className="text-2xl sm:text-3xl font-black text-[#0c2340]">
+            Complete System Brand Price Comparison
+          </h3>
         </div>
 
         {/* System Category Tabs */}
@@ -137,9 +561,6 @@ export default function SolarPackagesPricing() {
           <div className="space-y-8 animate-fadeIn">
             {/* Subsidy Highlight Banner */}
             <div className="bg-gradient-to-r from-blue-900 via-[#005ea6] to-sky-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-              <div className="absolute right-4 top-2 bottom-2 w-96 opacity-10 pointer-events-none select-none hidden lg:block">
-                <Zap className="w-full h-full text-white" />
-              </div>
               <div className="relative z-10 max-w-3xl">
                 <div className="inline-flex items-center gap-2 bg-amber-400 text-gray-950 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3">
                   <Award className="w-4 h-4" />
@@ -422,11 +843,6 @@ export default function SolarPackagesPricing() {
                   </tr>
                 </tbody>
               </table>
-
-              <div className="mt-4 text-xs text-gray-500 flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-[#005ea6]" />
-                <span>All packages include solar panels, mounting frame, inverter, 150Ah batteries, DC cabling &amp; complete installation.</span>
-              </div>
             </div>
           </div>
         )}
@@ -518,11 +934,6 @@ export default function SolarPackagesPricing() {
                   </tr>
                 </tbody>
               </table>
-
-              <div className="mt-4 text-xs text-gray-500 flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-[#005ea6]" />
-                <span>Hybrid systems are compliant with PM Surya Ghar regulations for eligible DCR panels.</span>
-              </div>
             </div>
           </div>
         )}

@@ -18,11 +18,19 @@ export default function SolarCtaBanner() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => {
-      setShowQuoteModal(false);
-      setSubmitted(false);
-      alert("Thank you! Our solar engineer will contact you with a customized estimate.");
-    }, 1200);
+    const msg = encodeURIComponent(
+      `*NEW SOLAR QUOTE & SURVEY INQUIRY*\n` +
+      `-----------------------------------------\n` +
+      `*Name:* ${formData.name.trim()}\n` +
+      `*Phone:* ${formData.phone.trim()}\n` +
+      `*City / Location:* ${formData.city.trim()}\n` +
+      `*Monthly Electricity Bill:* ${formData.billRange}\n` +
+      `*Request:* Please provide a solar quotation & schedule a free feasibility survey.\n` +
+      `-----------------------------------------`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${msg}`, "_blank");
+    }
   };
 
   return (
@@ -69,11 +77,11 @@ export default function SolarCtaBanner() {
             </button>
 
             <a
-              href="tel:+919876543210"
+              href="tel:+919936992282"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-transparent border-2 border-white/70 hover:border-white text-white font-bold text-sm sm:text-base px-8 py-4 rounded-full hover:bg-white/10 transition-colors duration-200"
             >
               <PhoneCall className="w-4 h-4" />
-              <span>Talk to Our Team</span>
+              <span>Call +91 9936992282</span>
             </a>
           </div>
 

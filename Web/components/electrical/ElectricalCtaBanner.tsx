@@ -51,11 +51,11 @@ export default function ElectricalCtaBanner() {
             </Link>
 
             <a
-              href="tel:+919876543210"
+              href="tel:+919936992282"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-transparent border-2 border-[#0786B9] hover:bg-[#0786B9]/15 text-[#0786B9] hover:text-white font-bold text-sm sm:text-base px-8 py-4 rounded-full transition-colors duration-200"
             >
               <PhoneCall className="w-4 h-4 text-[#F47721]" />
-              <span>Talk to Our Team</span>
+              <span>Call +91 9936992282</span>
             </a>
           </div>
 

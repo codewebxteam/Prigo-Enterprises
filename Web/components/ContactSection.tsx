@@ -31,8 +31,21 @@ export default function ContactSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
+    const msg = encodeURIComponent(
+      `*NEW WEBSITE CONTACT INQUIRY*\n` +
+      `-----------------------------------------\n` +
+      `*Name:* ${formData.name.trim()}\n` +
+      `*Phone:* ${formData.phone.trim()}\n` +
+      `*Email:* ${formData.email.trim()}\n` +
+      `*Service Required:* ${formData.service || "General Inquiry"}\n` +
+      `*Message:* ${formData.message.trim()}\n` +
+      `-----------------------------------------\n` +
+      `Please contact me regarding this request.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${msg}`, "_blank");
+    }
     setTimeout(() => {
-      alert("Thank you! Your message has been sent. Our team will contact you shortly.");
       setFormData({ name: "", phone: "", email: "", service: "", message: "" });
       setSubmitted(false);
     }, 400);
@@ -78,10 +91,10 @@ export default function ContactSection() {
                       Call Us
                     </span>
                     <a
-                      href="tel:+919876543210"
+                      href="tel:+919936992282"
                       className="text-sm sm:text-base font-black text-[#0c2340] hover:text-[#005ea6] transition-colors"
                     >
-                      +91 98765 43210
+                      +91 9936992282, +91 9336313866
                     </a>
                   </div>
                 </div>
@@ -96,10 +109,10 @@ export default function ContactSection() {
                       Email Us
                     </span>
                     <a
-                      href="mailto:support@prigoenergy.in"
+                      href="mailto:jantabazarfiltration@gmail.com"
                       className="text-sm sm:text-base font-black text-[#0c2340] hover:text-[#005ea6] transition-colors"
                     >
-                      support@prigoenergy.in
+                      jantabazarfiltration@gmail.com
                     </a>
                   </div>
                 </div>
@@ -111,10 +124,10 @@ export default function ContactSection() {
                   </div>
                   <div>
                     <span className="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">
-                      Visit Our Showroom
+                      Visit Our Office &amp; Showroom
                     </span>
                     <span className="text-xs sm:text-sm font-black text-[#0c2340]">
-                      123 Energy Park, New Delhi – 110001
+                      House no 101, Deoria Road, Kasia, Kushinagar, UP - 274402
                     </span>
                   </div>
                 </div>

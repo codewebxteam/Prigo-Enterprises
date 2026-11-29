@@ -28,8 +28,30 @@ export default function ServiceBookingCalculator() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitted(true);
+    const categoryName =
+      vertical === "solar"
+        ? "Rooftop Solar"
+        : vertical === "ro"
+        ? "RO & Water Purifier"
+        : "Home Electrical / Appliances";
+
+    const msg = encodeURIComponent(
+      `*NEW DOORSTEP SERVICE BOOKING REQUEST*\n` +
+      `-----------------------------------------\n` +
+      `*Customer Name:* ${formData.name.trim()}\n` +
+      `*Phone Number:* ${formData.phone.trim()}\n` +
+      `*Service Category:* ${categoryName}\n` +
+      `*Service Type:* ${serviceType.toUpperCase()}\n` +
+      `*Preferred Date:* ${formData.date || "Earliest available"}\n` +
+      `*Time Slot:* ${formData.timeSlot}\n` +
+      `*Service Address:* ${formData.address.trim()}\n` +
+      `-----------------------------------------\n` +
+      `Please assign a certified technician for this appointment.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${msg}`, "_blank");
+    }
     setTimeout(() => {
-      alert("Booking confirmed! Our certified technician will contact you to verify your appointment.");
       setIsSubmitted(false);
       setFormData({
         name: "",

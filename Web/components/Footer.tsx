@@ -292,24 +292,24 @@ export default function Footer() {
                 <li className="flex items-center gap-2.5">
                   <Phone className="w-3.5 h-3.5 text-orange-400 flex-shrink-0" />
                   <a
-                    href="tel:+919876543210"
+                    href="tel:+919936992282"
                     className="hover:text-white transition-colors"
                   >
-                    +91 98765 43210
+                    +91 9936992282, +91 9336313866
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Mail className="w-3.5 h-3.5 text-orange-400 flex-shrink-0" />
                   <a
-                    href="mailto:support@prigoenergy.in"
+                    href="mailto:jantabazarfiltration@gmail.com"
                     className="hover:text-white transition-colors"
                   >
-                    support@prigoenergy.in
+                    jantabazarfiltration@gmail.com
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <MapPin className="w-3.5 h-3.5 text-orange-400 flex-shrink-0 mt-0.5" />
-                  <span>123 Energy Park, New Delhi – 110001</span>
+                  <span>House no 101, Deoria Road, Kasia, Kushinagar, UP - 274402</span>
                 </li>
               </ul>
             </div>

@@ -665,17 +665,17 @@ export default function RoCommercialPricing() {
 
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             <a
-              href="tel:+919876543210"
+              href="tel:+919936992282"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#005ea6] text-white font-bold text-xs sm:text-sm shadow-md hover:bg-[#004880] transition-colors"
             >
               <PhoneCall className="w-4 h-4" />
-              <span>Call +91 98765 43210</span>
+              <span>Call +91 9936992282</span>
             </a>
             <Link
-              href="#book-service"
+              href="#ro-quotation-generator"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-orange-500 text-white font-bold text-xs sm:text-sm shadow-md hover:bg-orange-600 transition-colors"
             >
-              <span>Book Plant Consultation</span>
+              <span>Get Plant Quotation &amp; Survey</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

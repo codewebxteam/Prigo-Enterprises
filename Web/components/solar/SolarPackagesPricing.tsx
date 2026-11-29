@@ -58,6 +58,17 @@ export default function SolarPackagesPricing() {
   const [surveyModalOpen, setSurveyModalOpen] = useState<boolean>(false);
   const [surveySubmitted, setSurveySubmitted] = useState<boolean>(false);
   const [surveyRoofType, setSurveyRoofType] = useState<string>("RCC Concrete Roof");
+  const [surveyName, setSurveyName] = useState<string>("");
+  const [surveyPhone, setSurveyPhone] = useState<string>("");
+  const [surveyAddress, setSurveyAddress] = useState<string>("");
+
+  const openSurveyModal = () => {
+    setSurveyName(customerName);
+    setSurveyPhone(customerPhone);
+    setSurveyAddress(customerCity);
+    setSurveySubmitted(false);
+    setSurveyModalOpen(true);
+  };
 
   // PDF Generation State
   const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
@@ -677,13 +688,39 @@ export default function SolarPackagesPricing() {
           `*Warranties:* 25-Year Panel Performance | 5-Year Inverter & Battery Warranty.\n\n` +
           `*View Live Digital Quotation:*\n${window.location.href}`
       );
-      window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
+      window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
     }
   };
 
   const handleSurveySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSurveySubmitted(true);
+    const brandName = getBrandDisplayName(qBrand);
+    const text = encodeURIComponent(
+      `*FREE ROOFTOP SOLAR SITE SURVEY BOOKING*\n` +
+      `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
+      `*Quotation Ref:* ${quoteId}\n` +
+      `-----------------------------------------\n` +
+      `*CUSTOMER DETAILS:*\n` +
+      `• *Full Name:* ${surveyName.trim()}\n` +
+      `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
+      `• *Installation Address:* ${surveyAddress.trim()}\n` +
+      `• *Roof Type:* ${surveyRoofType}\n` +
+      `-----------------------------------------\n` +
+      `*SELECTED SOLAR PROJECT:*\n` +
+      `• *Project:* ${quote.title}\n` +
+      `• *OEM Brand:* ${brandName}\n` +
+      `• *Array / Modules:* ${quote.panelCount} (${quote.panelWatts})\n` +
+      `• *Inverter:* ${quote.inverter}\n` +
+      `• *Battery:* ${quote.battery}\n` +
+      `• *Expected Daily Output:* ${quote.units}\n` +
+      `• *Estimated Net Investment:* ₹${quote.net.toLocaleString("en-IN")}\n` +
+      `-----------------------------------------\n` +
+      `Please contact me to confirm the date and time for our free rooftop shadow feasibility survey.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
+    }
   };
 
   return (
@@ -835,7 +872,7 @@ export default function SolarPackagesPricing() {
                 </button>
 
                 <button
-                  onClick={() => setSurveyModalOpen(true)}
+                  onClick={openSurveyModal}
                   className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-[11px] sm:text-xs shadow-md transition-all cursor-pointer"
                 >
                   <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -1299,7 +1336,7 @@ export default function SolarPackagesPricing() {
                 </div>
 
                 <button
-                  onClick={() => setSurveyModalOpen(true)}
+                  onClick={openSurveyModal}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-[11px] sm:text-sm shadow-lg transition-all cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5" />
@@ -1993,27 +2030,47 @@ export default function SolarPackagesPricing() {
                 </div>
                 <h3 className="text-2xl font-black text-[#0c2340] mb-2">Survey Booked Successfully!</h3>
                 <p className="text-xs sm:text-sm text-gray-600 font-medium leading-relaxed mb-6">
-                  Thank you! Our certified solar engineer from MK Jantabazar Equipment Pvt. Ltd. will contact
-                  you shortly to confirm your rooftop shadow assessment &amp; DISCOM net-metering feasibility.
+                  Thank you! Your rooftop feasibility survey request for <strong>{quote.title}</strong> has been
+                  forwarded to our technical team on WhatsApp (+91 9936992282).
                 </p>
                 <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-xs text-left mb-6">
                   <div className="font-bold text-[#0c2340] mb-1">Direct Support Helpline:</div>
                   <div className="text-gray-600">
-                    Phone: <strong className="text-[#005ea6]">9936992282, 9336313866</strong>
+                    Phone / WhatsApp: <strong className="text-[#005ea6]">+91 9936992282, +91 9336313866</strong>
                   </div>
                   <div className="text-gray-600">
                     Email: <strong>jantabazarfiltration@gmail.com</strong>
                   </div>
                 </div>
-                <button
-                  onClick={() => {
-                    setSurveyModalOpen(false);
-                    setSurveySubmitted(false);
-                  }}
-                  className="w-full py-3 rounded-full bg-[#005ea6] text-white font-black text-xs hover:bg-[#004a85] transition-colors cursor-pointer"
-                >
-                  Close &amp; Return to Website
-                </button>
+
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={`https://wa.me/919936992282?text=${encodeURIComponent(
+                      `*ROOFTOP SOLAR SURVEY CONFIRMATION*\n` +
+                      `Customer: ${surveyName}\n` +
+                      `Mobile: ${surveyPhone}\n` +
+                      `Address: ${surveyAddress}\n` +
+                      `System: ${quote.title} (${getBrandDisplayName(qBrand)})\n` +
+                      `Roof: ${surveyRoofType}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Open WhatsApp Chat Again</span>
+                  </a>
+
+                  <button
+                    onClick={() => {
+                      setSurveyModalOpen(false);
+                      setSurveySubmitted(false);
+                    }}
+                    className="w-full py-3 rounded-full bg-[#0c2340] text-white font-black text-xs hover:bg-black transition-colors cursor-pointer"
+                  >
+                    Close Window
+                  </button>
+                </div>
               </div>
             ) : (
               <div>
@@ -2036,7 +2093,8 @@ export default function SolarPackagesPricing() {
                       type="text"
                       required
                       placeholder="e.g. Ramesh Kumar"
-                      defaultValue={customerName}
+                      value={surveyName}
+                      onChange={(e) => setSurveyName(e.target.value)}
                       className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
                     />
                   </div>
@@ -2048,8 +2106,9 @@ export default function SolarPackagesPricing() {
                     <input
                       type="tel"
                       required
-                      placeholder="e.g. 98765 43210"
-                      defaultValue={customerPhone}
+                      placeholder="e.g. 99369 92282"
+                      value={surveyPhone}
+                      onChange={(e) => setSurveyPhone(e.target.value)}
                       className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
                     />
                   </div>
@@ -2062,7 +2121,8 @@ export default function SolarPackagesPricing() {
                       type="text"
                       required
                       placeholder="e.g. House No 101, Kasia, Kushinagar (UP)"
-                      defaultValue={customerCity}
+                      value={surveyAddress}
+                      onChange={(e) => setSurveyAddress(e.target.value)}
                       className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
                     />
                   </div>
@@ -2086,10 +2146,10 @@ export default function SolarPackagesPricing() {
                       type="submit"
                       className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F47721] to-[#e06616] text-white font-black text-xs sm:text-sm hover:from-[#e06616] hover:to-[#cb570d] transition-all cursor-pointer shadow-lg shadow-orange-500/20"
                     >
-                      Confirm Free Site Survey Request
+                      Confirm Free Site Survey Request &amp; Send on WhatsApp
                     </button>
                     <p className="text-[10.5px] text-gray-400 text-center mt-2">
-                      Zero survey charges • Direct contact with company engineers
+                      Zero survey charges • Direct WhatsApp confirmation to +91 9936992282
                     </p>
                   </div>
                 </form>

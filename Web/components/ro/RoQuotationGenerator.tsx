@@ -61,6 +61,44 @@ export default function RoQuotationGenerator() {
   const [surveyWaterSource, setSurveyWaterSource] = useState<string>(
     "Deep Borewell (TDS > 1000)"
   );
+  const [surveyName, setSurveyName] = useState<string>("");
+  const [surveyPhone, setSurveyPhone] = useState<string>("");
+  const [surveyAddress, setSurveyAddress] = useState<string>("");
+
+  const openSurveyModal = () => {
+    setSurveyName(customerName);
+    setSurveyPhone(customerPhone);
+    setSurveyAddress(customerCity);
+    setSurveySubmitted(false);
+    setSurveyModalOpen(true);
+  };
+
+  const handleSurveySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSurveySubmitted(true);
+    const text = encodeURIComponent(
+      `*FREE RO & WATER TREATMENT MACHINERY SURVEY BOOKING*\n` +
+      `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
+      `*Quotation Ref:* ${quoteId}\n` +
+      `-----------------------------------------\n` +
+      `*CUSTOMER DETAILS:*\n` +
+      `• *Full Name:* ${surveyName.trim()}\n` +
+      `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
+      `• *Installation Address:* ${surveyAddress.trim()}\n` +
+      `• *Raw Water Source:* ${surveyWaterSource}\n` +
+      `-----------------------------------------\n` +
+      `*SELECTED MACHINERY:*\n` +
+      `• *Equipment:* ${quote.title}\n` +
+      `• *Category:* ${quote.categoryLabel}\n` +
+      `• *Capacity / Output:* ${quote.capacityOutput}\n` +
+      `• *Catalog Price:* Rs. ${quote.gross.toLocaleString("en-IN")}/-\n` +
+      `-----------------------------------------\n` +
+      `Please assign a water treatment engineer to conduct our raw water TDS test and site inspection.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
+    }
+  };
 
   // PDF Generation State
   const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
@@ -762,7 +800,7 @@ export default function RoQuotationGenerator() {
               </button>
 
               <button
-                onClick={() => setSurveyModalOpen(true)}
+                onClick={openSurveyModal}
                 className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-[11px] sm:text-xs shadow-md transition-colors cursor-pointer"
               >
                 <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -1451,7 +1489,7 @@ export default function RoQuotationGenerator() {
                 </div>
 
                 <button
-                  onClick={() => setSurveyModalOpen(true)}
+                  onClick={openSurveyModal}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-[11px] sm:text-sm shadow-lg transition-all cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5" />
@@ -1487,17 +1525,11 @@ export default function RoQuotationGenerator() {
                 <h3 className="text-xl sm:text-2xl font-black text-[#0c2340] mb-1">
                   Schedule Raw Water TDS &amp; Site Survey
                 </h3>
-                <p className="text-xs sm:text-sm text-gray-600 mb-5">
-                  Our certified water engineers will test your raw water TDS, hardness, pH, and recommend the exact RO capacity for your setup.
+                <p className="text-xs sm:text-sm text-gray-600 mb-4">
+                  Selected Equipment: <strong>{quote.title}</strong> (Rs. {quote.gross.toLocaleString("en-IN")}/-)
                 </p>
 
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setSurveySubmitted(true);
-                  }}
-                  className="space-y-3.5"
-                >
+                <form onSubmit={handleSurveySubmit} className="space-y-3.5">
                   <div>
                     <label className="block text-xs font-bold text-gray-700 mb-1">
                       Raw Water Source
@@ -1521,17 +1553,19 @@ export default function RoQuotationGenerator() {
                         type="text"
                         required
                         placeholder="e.g. Ramesh Kumar"
-                        defaultValue={customerName}
+                        value={surveyName}
+                        onChange={(e) => setSurveyName(e.target.value)}
                         className="w-full text-xs bg-slate-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#005ea6]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">Mobile Number *</label>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">Mobile Number (WhatsApp) *</label>
                       <input
                         type="tel"
                         required
                         placeholder="10-digit mobile"
-                        defaultValue={customerPhone}
+                        value={surveyPhone}
+                        onChange={(e) => setSurveyPhone(e.target.value)}
                         className="w-full text-xs bg-slate-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#005ea6]"
                       />
                     </div>
@@ -1543,17 +1577,21 @@ export default function RoQuotationGenerator() {
                       type="text"
                       required
                       placeholder="e.g. Kasia, Kushinagar, Gorakhpur"
-                      defaultValue={customerCity}
+                      value={surveyAddress}
+                      onChange={(e) => setSurveyAddress(e.target.value)}
                       className="w-full text-xs bg-slate-50 border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#005ea6]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-[#005ea6] hover:bg-[#004c87] text-white font-extrabold text-xs sm:text-sm shadow-lg transition-all cursor-pointer mt-2"
+                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-lg transition-all cursor-pointer mt-2"
                   >
-                    Confirm Free Water Quality Survey
+                    Confirm Free Water Quality Survey &amp; Send on WhatsApp
                   </button>
+                  <p className="text-[10px] text-gray-400 text-center">
+                    Direct WhatsApp confirmation to +91 9936992282
+                  </p>
                 </form>
               </div>
             ) : (
@@ -1562,19 +1600,39 @@ export default function RoQuotationGenerator() {
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <h4 className="text-xl font-black text-[#0c2340] mb-2">Water Survey Request Received!</h4>
-                <p className="text-xs sm:text-sm text-gray-600 mb-6">
-                  Thank you! Our water treatment engineer will call you shortly at{" "}
-                  <strong>{customerPhone || "your contact number"}</strong> to confirm the site inspection time.
+                <p className="text-xs sm:text-sm text-gray-600 mb-4">
+                  Thank you! Your water survey request for <strong>{quote.title}</strong> has been
+                  forwarded to our technical team on WhatsApp (+91 9936992282).
                 </p>
-                <button
-                  onClick={() => {
-                    setSurveyModalOpen(false);
-                    setSurveySubmitted(false);
-                  }}
-                  className="px-6 py-2.5 rounded-full bg-[#0c2340] text-white text-xs font-bold cursor-pointer"
-                >
-                  Close Window
-                </button>
+
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={`https://wa.me/919936992282?text=${encodeURIComponent(
+                      `*WATER QUALITY SURVEY CONFIRMATION*\n` +
+                      `Customer: ${surveyName}\n` +
+                      `Mobile: ${surveyPhone}\n` +
+                      `Address: ${surveyAddress}\n` +
+                      `Equipment: ${quote.title}\n` +
+                      `Water Source: ${surveyWaterSource}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Open WhatsApp Chat Again</span>
+                  </a>
+
+                  <button
+                    onClick={() => {
+                      setSurveyModalOpen(false);
+                      setSurveySubmitted(false);
+                    }}
+                    className="w-full py-2.5 rounded-full bg-[#0c2340] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Close Window
+                  </button>
+                </div>
               </div>
             )}
           </div>

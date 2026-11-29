@@ -32,14 +32,29 @@ export default function RoServiceSection() {
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    service: "RO Installation & Setup",
+    address: "",
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => {
-      setShowBookingModal(false);
-      setSubmitted(false);
-      alert("Service request booked successfully! Our technician will call you shortly.");
-    }, 1200);
+    const msg = encodeURIComponent(
+      `*RO SERVICE / REPAIR BOOKING REQUEST*\n` +
+      `-----------------------------------------\n` +
+      `*Customer Name:* ${formData.name.trim()}\n` +
+      `*Phone Number:* ${formData.phone.trim()}\n` +
+      `*Service Required:* ${formData.service}\n` +
+      `*Address / Location:* ${formData.address.trim()}\n` +
+      `-----------------------------------------\n` +
+      `Please assign an RO service technician for this request.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${msg}`, "_blank");
+    }
   };
 
   return (
@@ -134,11 +149,11 @@ export default function RoServiceSection() {
               </button>
 
               <a
-                href="tel:+919876543210"
+                href="tel:+919936992282"
                 className="inline-flex items-center justify-center gap-2 text-sm font-bold text-[#172B3B] hover:text-[#0786B9] py-3.5 px-4 transition-colors"
               >
                 <PhoneCall className="w-4 h-4 text-[#F47721]" />
-                <span>Quick Assistance: +91 98765 43210</span>
+                <span>Quick Assistance: +91 9936992282</span>
               </a>
             </div>
           </div>
@@ -185,6 +200,8 @@ export default function RoServiceSection() {
                     type="text"
                     required
                     placeholder="Enter your name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9]"
                   />
                 </div>
@@ -196,7 +213,9 @@ export default function RoServiceSection() {
                   <input
                     type="tel"
                     required
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 9936992282"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9]"
                   />
                 </div>
@@ -205,7 +224,11 @@ export default function RoServiceSection() {
                   <label className="block text-xs font-bold text-gray-700 mb-1">
                     Service Required
                   </label>
-                  <select className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9] bg-white">
+                  <select
+                    value={formData.service}
+                    onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                    className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9] bg-white"
+                  >
                     <option>RO Installation &amp; Setup</option>
                     <option>Filter Replacement (Kit)</option>
                     <option>Repair &amp; Troubleshooting (Low Flow/Leak)</option>
@@ -221,6 +244,8 @@ export default function RoServiceSection() {
                     type="text"
                     required
                     placeholder="Enter locality / city"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9]"
                   />
                 </div>

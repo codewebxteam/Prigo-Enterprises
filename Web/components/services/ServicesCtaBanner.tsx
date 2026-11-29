@@ -52,11 +52,11 @@ export default function ServicesCtaBanner() {
             </Link>
 
             <a
-              href="tel:+919876543210"
+              href="tel:+919936992282"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-transparent border-2 border-white/70 hover:border-white text-white font-bold text-sm sm:text-base px-8 py-4 rounded-full hover:bg-white/10 transition-colors duration-200"
             >
               <PhoneCall className="w-4 h-4 text-[#F47721]" />
-              <span>Direct Helpline: +91 98765 43210</span>
+              <span>Direct Helpline: +91 9936992282</span>
             </a>
           </div>
 

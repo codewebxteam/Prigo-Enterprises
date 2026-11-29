@@ -26,6 +26,9 @@ import {
   Info,
   Layers,
   ArrowUpRight,
+  X,
+  Check,
+  Share2,
 } from "lucide-react";
 
 type MainCategory = "solar" | "ro";
@@ -44,6 +47,42 @@ export default function HomePlansExplorer() {
   const [solarTab, setSolarTab] = useState<SolarTab>("ongrid");
   const [roTab, setRoTab] = useState<RoTab>("domestic");
   const [selectedBrandFilter, setSelectedBrandFilter] = useState<string>("all");
+
+  // Survey Booking Modal State
+  const [surveyModalOpen, setSurveyModalOpen] = useState(false);
+  const [surveyProduct, setSurveyProduct] = useState("");
+  const [surveyName, setSurveyName] = useState("");
+  const [surveyPhone, setSurveyPhone] = useState("");
+  const [surveyAddress, setSurveyAddress] = useState("");
+  const [surveySubmitted, setSurveySubmitted] = useState(false);
+
+  const openSurvey = (productTitle: string) => {
+    setSurveyProduct(productTitle);
+    setSurveySubmitted(false);
+    setSurveyModalOpen(true);
+  };
+
+  const handleSurveySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSurveySubmitted(true);
+    const text = encodeURIComponent(
+      `*FREE SITE FEASIBILITY SURVEY BOOKING*\n` +
+      `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
+      `-----------------------------------------\n` +
+      `*CUSTOMER DETAILS:*\n` +
+      `• *Full Name:* ${surveyName.trim()}\n` +
+      `• *Mobile / WhatsApp:* ${surveyPhone.trim()}\n` +
+      `• *Installation Address:* ${surveyAddress.trim()}\n` +
+      `-----------------------------------------\n` +
+      `*PRODUCT / CAPACITY INQUIRY:*\n` +
+      `• *Equipment / System:* ${surveyProduct}\n` +
+      `-----------------------------------------\n` +
+      `Please contact me to schedule our free site feasibility survey.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${text}`, "_blank");
+    }
+  };
 
   // ==========================================
   // SOLAR DATA
@@ -547,13 +586,14 @@ export default function HomePlansExplorer() {
                           </div>
                         </div>
 
-                        <Link
-                          href="#book-service"
-                          className="w-full py-3 px-6 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
+                        <button
+                          type="button"
+                          onClick={() => openSurvey(`On-Grid Solar ${item.capacity} System (PM Surya Ghar Approved)`)}
+                          className="w-full py-3 px-6 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
                           <span>Book Site Survey for {item.capacity}</span>
                           <ArrowRight className="w-4 h-4" />
-                        </Link>
+                        </button>
                       </div>
                     );
                   })}
@@ -1231,22 +1271,158 @@ export default function HomePlansExplorer() {
 
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             <a
-              href="tel:+919876543210"
+              href="tel:+919936992282"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#005ea6] font-bold text-xs sm:text-sm shadow-md hover:bg-gray-100 transition-colors"
             >
               <PhoneCall className="w-4 h-4" />
-              <span>Call +91 98765 43210</span>
+              <span>Call +91 9936992282</span>
             </a>
-            <Link
-              href="#book-service"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:from-orange-600 hover:to-amber-600 transition-all"
+            <button
+              type="button"
+              onClick={() => openSurvey("Solar & Water Purification Systems Technical Consultation")}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:from-orange-600 hover:to-amber-600 transition-all cursor-pointer"
             >
               <span>Book a Site Survey</span>
               <ArrowRight className="w-4 h-4" />
-            </Link>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Unified Site Survey Modal for HomePlansExplorer */}
+      {surveyModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => {
+                setSurveyModalOpen(false);
+                setSurveySubmitted(false);
+              }}
+              className="absolute top-5 right-5 text-gray-400 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {surveySubmitted ? (
+              <div className="text-center py-6">
+                <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Check className="w-8 h-8 stroke-[3]" />
+                </div>
+                <h3 className="text-2xl font-black text-[#0c2340] mb-2">Survey Booked Successfully!</h3>
+                <p className="text-xs sm:text-sm text-gray-600 font-medium leading-relaxed mb-6">
+                  Thank you! Your site survey request for <strong>{surveyProduct}</strong> has been
+                  forwarded to our technical engineering team on WhatsApp (+91 9936992282).
+                </p>
+                <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-xs text-left mb-6">
+                  <div className="font-bold text-[#0c2340] mb-1">Direct Technical Support:</div>
+                  <div className="text-gray-600">
+                    Phone / WhatsApp: <strong className="text-[#005ea6]">+91 9936992282, +91 9336313866</strong>
+                  </div>
+                  <div className="text-gray-600">
+                    Email: <strong>jantabazarfiltration@gmail.com</strong>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={`https://wa.me/919936992282?text=${encodeURIComponent(
+                      `*SITE SURVEY CONFIRMATION*\n` +
+                      `Customer: ${surveyName}\n` +
+                      `Mobile: ${surveyPhone}\n` +
+                      `Address: ${surveyAddress}\n` +
+                      `Requirement: ${surveyProduct}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Open WhatsApp Chat Again</span>
+                  </a>
+
+                  <button
+                    onClick={() => {
+                      setSurveyModalOpen(false);
+                      setSurveySubmitted(false);
+                    }}
+                    className="w-full py-3 rounded-full bg-[#0c2340] text-white font-black text-xs hover:bg-black transition-colors cursor-pointer"
+                  >
+                    Close Window
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="mb-5">
+                  <span className="text-[10px] font-black uppercase text-orange-600 tracking-wider">
+                    MK JANTABAZAR EQUIPMENT PVT. LTD.
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black text-[#0c2340] mt-0.5">
+                    Schedule Free Technical Site Survey
+                  </h3>
+                  <p className="text-xs text-gray-500 font-medium mt-1">
+                    Selected Interest: <strong>{surveyProduct}</strong>
+                  </p>
+                </div>
+
+                <form onSubmit={handleSurveySubmit} className="space-y-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Ramesh Kumar"
+                      value={surveyName}
+                      onChange={(e) => setSurveyName(e.target.value)}
+                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">
+                      Mobile Number (WhatsApp) *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="e.g. 99369 92282"
+                      value={surveyPhone}
+                      onChange={(e) => setSurveyPhone(e.target.value)}
+                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">
+                      Installation Address / District *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. House No 101, Kasia, Kushinagar (UP)"
+                      value={surveyAddress}
+                      onChange={(e) => setSurveyAddress(e.target.value)}
+                      className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
+                    />
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#F47721] to-[#e06616] text-white font-black text-xs sm:text-sm hover:from-[#e06616] hover:to-[#cb570d] transition-all cursor-pointer shadow-lg shadow-orange-500/20"
+                    >
+                      Confirm Free Site Survey &amp; Send on WhatsApp
+                    </button>
+                    <p className="text-[10.5px] text-gray-400 text-center mt-2">
+                      Zero survey charges • Direct WhatsApp confirmation to +91 9936992282
+                    </p>
+                  </div>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -36,14 +36,29 @@ export default function ElectricalApplianceServices() {
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    appliance: "Air Conditioner (Installation/Repair/Jet Clean)",
+    address: "",
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => {
-      setShowBookingModal(false);
-      setSubmitted(false);
-      alert("Appliance service booked successfully! Our technician will reach out soon.");
-    }, 1200);
+    const msg = encodeURIComponent(
+      `*APPLIANCE SERVICE BOOKING REQUEST*\n` +
+      `-----------------------------------------\n` +
+      `*Customer Name:* ${formData.name.trim()}\n` +
+      `*Phone Number:* ${formData.phone.trim()}\n` +
+      `*Appliance / Service:* ${formData.appliance}\n` +
+      `*Location / Address:* ${formData.address.trim()}\n` +
+      `-----------------------------------------\n` +
+      `Please assign a technician for this service.`
+    );
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/919936992282?text=${msg}`, "_blank");
+    }
   };
 
   return (
@@ -131,11 +146,11 @@ export default function ElectricalApplianceServices() {
               </button>
 
               <a
-                href="tel:+919876543210"
+                href="tel:+919936992282"
                 className="inline-flex items-center justify-center gap-2 text-sm font-bold text-[#172B3B] hover:text-[#0786B9] py-3.5 px-4 transition-colors"
               >
                 <PhoneCall className="w-4 h-4 text-[#F47721]" />
-                <span>Call Technician: +91 98765 43210</span>
+                <span>Call Helpline: +91 9936992282</span>
               </a>
             </div>
           </div>
@@ -167,9 +182,9 @@ export default function ElectricalApplianceServices() {
                 <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 mx-auto flex items-center justify-center">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-base text-[#172B3B]">Booking Received!</h4>
+                <h4 className="font-bold text-base text-[#172B3B]">Booking Sent to WhatsApp!</h4>
                 <p className="text-xs text-gray-500">
-                  Our service coordinator will confirm your appointment within 30 minutes.
+                  Our service coordinator will confirm your appointment shortly.
                 </p>
               </div>
             ) : (
@@ -182,6 +197,8 @@ export default function ElectricalApplianceServices() {
                     type="text"
                     required
                     placeholder="Enter your name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9]"
                   />
                 </div>
@@ -193,7 +210,9 @@ export default function ElectricalApplianceServices() {
                   <input
                     type="tel"
                     required
-                    placeholder="+91 98765 43210"
+                    placeholder="+91 9936992282"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9]"
                   />
                 </div>
@@ -202,7 +221,11 @@ export default function ElectricalApplianceServices() {
                   <label className="block text-xs font-bold text-gray-700 mb-1">
                     Appliance Type
                   </label>
-                  <select className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9] bg-white">
+                  <select
+                    value={formData.appliance}
+                    onChange={(e) => setFormData({ ...formData, appliance: e.target.value })}
+                    className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9] bg-white"
+                  >
                     <option>Air Conditioner (Installation/Repair/Jet Clean)</option>
                     <option>Refrigerator (Cooling issue/Gas refill/Diagnosis)</option>
                     <option>Washing Machine (Spin/Drain/Drum repair)</option>
@@ -219,6 +242,8 @@ export default function ElectricalApplianceServices() {
                     type="text"
                     required
                     placeholder="Enter city &amp; area"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0786B9]"
                   />
                 </div>

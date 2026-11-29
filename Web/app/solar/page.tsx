@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SolarQuotationHeader from "@/components/solar/SolarQuotationHeader";
 import SolarHero from "@/components/solar/SolarHero";
 import SolarPackagesPricing from "@/components/solar/SolarPackagesPricing";
 import SolarSolutionsCategory from "@/components/solar/SolarSolutionsCategory";
@@ -34,9 +33,6 @@ export default function SolarPage() {
       {/* Reused Global Navigation Header */}
       <Header />
 
-      {/* Official Solar Quotation & Proposal Top Action Bar */}
-      <SolarQuotationHeader />
-
       {/* Main Solar Page Flow */}
       <main className="flex-grow">
         {/* 1. Solar Hero Section */}
@@ -48,25 +44,25 @@ export default function SolarPage() {
         {/* 3. Solar Solutions Category Grid */}
         <SolarSolutionsCategory />
 
-        {/* 3. Solar Hardware Essentials Showcase (Products right below Solutions) */}
+        {/* 4. Solar Hardware Essentials Showcase */}
         <SolarProductsShowcase />
 
-        {/* 4. Why Switch to Solar */}
+        {/* 5. Why Switch to Solar */}
         <WhyGoSolar />
 
-        {/* 5. Residential & Commercial Editorial Blocks */}
+        {/* 6. Residential & Commercial Editorial Blocks */}
         <ResidentialCommercialSolar />
 
-        {/* 6. 4-Step Solar Installation Process */}
+        {/* 7. 4-Step Solar Installation Process */}
         <SolarInstallationProcess />
 
-        {/* 7. Why Choose Prigo For Solar */}
+        {/* 8. Why Choose Prigo For Solar */}
         <WhyChoosePrigoSolar />
 
-        {/* 8. Solar Questions & Answers (Accordion FAQ) */}
+        {/* 9. Solar Questions & Answers (Accordion FAQ) */}
         <SolarFaq />
 
-        {/* 9. Final High-Impact Solar Conversion CTA */}
+        {/* 10. Final High-Impact Solar Conversion CTA */}
         <SolarCtaBanner />
       </main>
 

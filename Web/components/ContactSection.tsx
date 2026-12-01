@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { addCrmLead, CrmVertical } from "@/lib/adminStore";
 import {
   Phone,
   Mail,
@@ -32,6 +33,27 @@ export default function ContactSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
+    const verticalMap: Record<string, CrmVertical> = {
+      solar: "Solar",
+      ro: "RO & Water",
+      appliances: "Electrical",
+      amc: "AMC / Service",
+      consultation: "Solar",
+    };
+    addCrmLead({
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      address: "Website Contact Form",
+      vertical: verticalMap[formData.service] || "Solar",
+      interestedProduct: formData.service || "General Consultation",
+      estimatedValue: 0,
+      source: "Contact Form",
+      stage: "New",
+      assignedTo: "Unassigned",
+      followUpDate: new Date().toISOString().split("T")[0],
+      notes: formData.message.trim(),
+    });
     const msg = encodeURIComponent(
       `*NEW WEBSITE CONTACT INQUIRY*\n` +
       `-----------------------------------------\n` +

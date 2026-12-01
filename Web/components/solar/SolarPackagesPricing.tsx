@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { addCrmLead, registerCustomerFromFrontend } from "@/lib/adminStore";
 import {
   Zap,
   BatteryCharging,
@@ -63,6 +64,29 @@ export default function SolarPackagesPricing() {
 
   const triggerDirectSolarSurvey = (name: string, phone: string, address: string) => {
     const brandName = getBrandDisplayName(qBrand);
+    addCrmLead({
+      name: name.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      vertical: "Solar",
+      interestedProduct: `${quote.title} (${brandName})`,
+      estimatedValue: quote.net,
+      source: "Site Survey",
+      stage: "Survey Scheduled",
+      assignedTo: "Er. Amit Tiwari",
+      followUpDate: new Date().toISOString().split("T")[0],
+      notes: `Ref: ${quoteId} | Net Investment: ₹${quote.net.toLocaleString("en-IN")}`,
+    });
+    registerCustomerFromFrontend({
+      name,
+      phone,
+      address,
+      vertical: "Solar",
+      registeredProduct: `${quote.title} (${brandName})`,
+      quotationRef: quoteId,
+      totalAmount: quote.net,
+      notes: "Registered via Solar Site Survey booking.",
+    });
     const text = encodeURIComponent(
       `*FREE ROOFTOP SOLAR SITE SURVEY BOOKING*\n` +
       `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
@@ -680,6 +704,31 @@ export default function SolarPackagesPricing() {
 
       // Save PDF directly to user's device
       doc.save(`MK_Jantabazar_Solar_Quotation_${quoteId}.pdf`);
+
+      // Register customer & CRM lead in frontend Admin Store
+      registerCustomerFromFrontend({
+        name: customerName,
+        phone: customerPhone,
+        address: customerCity,
+        vertical: "Solar",
+        registeredProduct: `${quote.title} (${brandName})`,
+        quotationRef: quoteId,
+        totalAmount: quote.net,
+        notes: "Downloaded official Solar Quotation PDF.",
+      });
+      addCrmLead({
+        name: customerName.trim(),
+        phone: customerPhone.trim(),
+        address: customerCity.trim(),
+        vertical: "Solar",
+        interestedProduct: `${quote.title} (${brandName})`,
+        estimatedValue: quote.net,
+        source: "Quotation Download",
+        stage: "Quotation Sent",
+        assignedTo: "Er. Amit Tiwari",
+        followUpDate: new Date().toISOString().split("T")[0],
+        notes: `Downloaded PDF Quotation ${quoteId}`,
+      });
     } catch (err) {
       console.error("PDF generation failed:", err);
       alert("Unable to generate PDF at this moment. Please try again.");

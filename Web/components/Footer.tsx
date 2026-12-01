@@ -352,6 +352,10 @@ export default function Footer() {
             <Link href="#" className="hover:text-white transition-colors">
               Return Policy
             </Link>
+            <span>|</span>
+            <Link href="/admin" className="text-orange-400 hover:text-orange-300 font-bold transition-colors">
+              Admin Panel
+            </Link>
           </div>
 
           {/* Made in India & Tag Badge */}

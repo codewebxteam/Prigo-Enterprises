@@ -90,11 +90,12 @@ export default function Header() {
             <Search className="w-5 h-5 stroke-[2.2]" />
           </button>
 
-          {/* User Icon */}
+          {/* User / Admin Panel Icon */}
           <Link
-            href="#login"
+            href="/admin"
             className="p-1.5 text-gray-600 hover:text-[#005ea6] transition-colors"
-            aria-label="User Account"
+            aria-label="Admin Panel & CRM"
+            title="Admin Panel & CRM"
           >
             <User className="w-5 h-5 stroke-[2.2]" />
           </Link>

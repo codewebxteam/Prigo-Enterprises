@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { addCrmLead, registerCustomerFromFrontend } from "@/lib/adminStore";
 import {
   Droplets,
   Building2,
@@ -67,6 +68,29 @@ export default function RoQuotationGenerator() {
     phone: string,
     address: string
   ) => {
+    addCrmLead({
+      name: name.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      vertical: "RO & Water",
+      interestedProduct: quote.title,
+      estimatedValue: quote.gross,
+      source: "Site Survey",
+      stage: "Survey Scheduled",
+      assignedTo: "Prakash Gupta",
+      followUpDate: new Date().toISOString().split("T")[0],
+      notes: `Ref: ${quoteId} | Category: ${quote.categoryLabel}`,
+    });
+    registerCustomerFromFrontend({
+      name,
+      phone,
+      address,
+      vertical: "RO & Water",
+      registeredProduct: quote.title,
+      quotationRef: quoteId,
+      totalAmount: quote.gross,
+      notes: "Registered via RO Site Survey booking.",
+    });
     const text = encodeURIComponent(
       `*FREE RO & WATER TREATMENT MACHINERY SURVEY BOOKING*\n` +
       `*Company:* MK JANTABAZAR EQUIPMENT PVT.LTD\n` +
@@ -720,6 +744,31 @@ export default function RoQuotationGenerator() {
 
       // Save PDF directly to user's device
       doc.save(`MK_Jantabazar_RO_Quotation_${quoteId}.pdf`);
+
+      // Register customer & CRM lead in frontend Admin Store
+      registerCustomerFromFrontend({
+        name: customerName,
+        phone: customerPhone,
+        address: customerCity,
+        vertical: "RO & Water",
+        registeredProduct: quote.title,
+        quotationRef: quoteId,
+        totalAmount: quote.gross,
+        notes: "Downloaded official RO Quotation PDF.",
+      });
+      addCrmLead({
+        name: customerName.trim(),
+        phone: customerPhone.trim(),
+        address: customerCity.trim(),
+        vertical: "RO & Water",
+        interestedProduct: quote.title,
+        estimatedValue: quote.gross,
+        source: "Quotation Download",
+        stage: "Quotation Sent",
+        assignedTo: "Prakash Gupta",
+        followUpDate: new Date().toISOString().split("T")[0],
+        notes: `Downloaded PDF Quotation ${quoteId}`,
+      });
     } catch (err) {
       console.error("PDF generation failed:", err);
       alert("Unable to generate PDF at this moment. Please try again.");

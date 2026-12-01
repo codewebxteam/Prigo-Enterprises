@@ -11,7 +11,12 @@ import {
   SlidersHorizontal,
   Sparkles,
   ArrowRight,
+  Plus,
 } from "lucide-react";
+import {
+  addToQuotationBag,
+  openCombinedQuotationDrawer,
+} from "@/lib/quotationBagStore";
 
 interface ApplianceProduct {
   id: number;
@@ -112,11 +117,20 @@ export default function ElectricalBestSellers() {
     );
   };
 
-  const handleAddToCart = (name: string) => {
-    setToastMessage(`Added "${name}" to cart!`);
+  const handleAddToCart = (product: ApplianceProduct) => {
+    addToQuotationBag({
+      id: `elec-${product.id}`,
+      vertical: "Electrical",
+      title: product.name,
+      subtitle: product.categoryLabel,
+      spec: product.specs.slice(0, 2).join(" • "),
+      unitPrice: product.price,
+      subsidy: 0,
+    });
+    setToastMessage(`Added "${product.name}" to Combined Quote!`);
     setTimeout(() => {
       setToastMessage(null);
-    }, 2500);
+    }, 2800);
   };
 
   return (
@@ -266,11 +280,11 @@ export default function ElectricalBestSellers() {
 
                       <button
                         type="button"
-                        onClick={() => handleAddToCart(product.name)}
+                        onClick={() => handleAddToCart(product)}
                         className="w-full inline-flex items-center justify-center gap-2 bg-[#0786B9] hover:bg-[#087FB3] text-white font-bold text-xs py-2.5 rounded-xl transition-colors cursor-pointer shadow-xs"
                       >
-                        <ShoppingCart className="w-3.5 h-3.5" />
-                        <span>Add to Cart</span>
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add to Combined Quote</span>
                       </button>
                     </div>
                   </div>
@@ -283,9 +297,16 @@ export default function ElectricalBestSellers() {
 
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#172B3B] text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 border border-white/20 animate-bounce">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#172B3B] text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/20">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
           <span className="text-xs sm:text-sm font-semibold">{toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => openCombinedQuotationDrawer()}
+            className="px-2.5 py-1 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-black cursor-pointer"
+          >
+            View Quote
+          </button>
         </div>
       )}
     </section>

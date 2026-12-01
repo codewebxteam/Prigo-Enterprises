@@ -5,6 +5,10 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { addCrmLead, registerCustomerFromFrontend } from "@/lib/adminStore";
 import {
+  addToQuotationBag,
+  openCombinedQuotationDrawer,
+} from "@/lib/quotationBagStore";
+import {
   Droplets,
   Building2,
   Shield,
@@ -138,6 +142,22 @@ export default function RoQuotationGenerator() {
 
   // PDF Generation State
   const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
+  const [addedToBundle, setAddedToBundle] = useState<boolean>(false);
+
+  const handleAddRoToBundle = () => {
+    addToQuotationBag({
+      id: `ro-${qCategory}-${qModel}-${qCompany}`,
+      vertical: "RO & Water",
+      title: quote.title,
+      subtitle: quote.categoryLabel,
+      spec: quote.capacityOutput,
+      unitPrice: quote.gross,
+      subsidy: 0,
+    });
+    setAddedToBundle(true);
+    setTimeout(() => setAddedToBundle(false), 2500);
+    openCombinedQuotationDrawer();
+  };
 
   // Quotation Number & Date
   const [quoteId, setQuoteId] = useState<string>("MKJ-RO-2026-2184");
@@ -866,6 +886,14 @@ export default function RoQuotationGenerator() {
               >
                 <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 <span>Book Free Water Survey</span>
+              </button>
+
+              <button
+                onClick={handleAddRoToBundle}
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-[#005ea6] hover:bg-[#004880] text-white font-bold text-[11px] sm:text-xs shadow-md transition-colors cursor-pointer"
+              >
+                <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                <span>{addedToBundle ? "Added!" : "+ Combined Quote"}</span>
               </button>
             </div>
           </div>

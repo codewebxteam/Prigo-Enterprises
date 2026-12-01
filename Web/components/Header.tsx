@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,13 +12,43 @@ import {
   X,
 } from "lucide-react";
 import Logo from "./Logo";
+import CombinedQuotationDrawer from "./CombinedQuotationDrawer";
+import {
+  getQuotationBag,
+  BAG_UPDATED_EVENT,
+  OPEN_DRAWER_EVENT,
+  QuotationBagItem,
+} from "@/lib/quotationBagStore";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [quoteDrawerOpen, setQuoteDrawerOpen] = useState(false);
+  const [bagCount, setBagCount] = useState(0);
   const pathname = usePathname();
 
+  useEffect(() => {
+    const syncCount = (items: QuotationBagItem[]) => {
+      setBagCount(items.reduce((sum, i) => sum + i.quantity, 0));
+    };
+    syncCount(getQuotationBag());
+
+    const handleBagUpdate = (e: Event) => {
+      const custom = e as CustomEvent<QuotationBagItem[]>;
+      syncCount(custom.detail || getQuotationBag());
+    };
+    const handleOpenDrawer = () => setQuoteDrawerOpen(true);
+
+    window.addEventListener(BAG_UPDATED_EVENT, handleBagUpdate);
+    window.addEventListener(OPEN_DRAWER_EVENT, handleOpenDrawer);
+    return () => {
+      window.removeEventListener(BAG_UPDATED_EVENT, handleBagUpdate);
+      window.removeEventListener(OPEN_DRAWER_EVENT, handleOpenDrawer);
+    };
+  }, []);
+
   return (
+    <>
     <header className="w-full sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-2 sm:py-2.5 flex items-center justify-between">
         {/* Transparent Big Logo */}
@@ -100,17 +130,19 @@ export default function Header() {
             <User className="w-5 h-5 stroke-[2.2]" />
           </Link>
 
-          {/* Shopping Cart with Badge */}
-          <Link
-            href="#cart"
-            className="relative p-1.5 text-gray-600 hover:text-[#005ea6] transition-colors"
-            aria-label="Shopping Cart"
+          {/* Combined Quotation Bag Button */}
+          <button
+            type="button"
+            onClick={() => setQuoteDrawerOpen(true)}
+            className="relative p-1.5 text-gray-600 hover:text-[#005ea6] transition-colors cursor-pointer"
+            aria-label="Combined Quotation Bag"
+            title="Combined Quotation Bag (Solar + RO + Appliances)"
           >
             <ShoppingCart className="w-5 h-5 stroke-[2.2]" />
-            <span className="absolute -top-1 -right-1 bg-orange-500 text-white font-extrabold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-              0
+            <span className="absolute -top-1 -right-1 bg-orange-500 text-white font-extrabold text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center shadow-sm">
+              {bagCount}
             </span>
-          </Link>
+          </button>
 
           {/* Book a Service CTA Button */}
           <Link
@@ -122,8 +154,20 @@ export default function Header() {
           </Link>
         </div>
 
-        {/* Mobile Right Action Buttons (Search & Menu) */}
+        {/* Mobile Right Action Buttons (Quote Bag, Search & Menu) */}
         <div className="flex lg:hidden items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setQuoteDrawerOpen(true)}
+            className="relative w-9 h-9 rounded-xl bg-white border border-gray-200 shadow-xs flex items-center justify-center text-gray-700 hover:text-[#005ea6] transition-colors"
+            aria-label="Combined Quotation Bag"
+          >
+            <ShoppingCart className="w-4 h-4 stroke-[2.2]" />
+            <span className="absolute -top-1 -right-1 bg-orange-500 text-white font-extrabold text-[9px] min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center shadow-xs">
+              {bagCount}
+            </span>
+          </button>
+
           {/* Mobile Search Button */}
           <button
             onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
@@ -224,5 +268,10 @@ export default function Header() {
         </div>
       )}
     </header>
+    <CombinedQuotationDrawer
+      isOpen={quoteDrawerOpen}
+      onClose={() => setQuoteDrawerOpen(false)}
+    />
+    </>
   );
 }

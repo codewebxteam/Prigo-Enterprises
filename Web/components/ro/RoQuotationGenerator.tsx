@@ -3,7 +3,16 @@
 import React, { useState, useEffect } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { addCrmLead, registerCustomerFromFrontend } from "@/lib/adminStore";
+import {
+  addCrmLead,
+  registerCustomerFromFrontend,
+  getRoCategories,
+  getRoProducts,
+  DEFAULT_RO_CATEGORIES,
+  DEFAULT_RO_PRODUCTS,
+  RoCategoryItem,
+  RoProductItem,
+} from "@/lib/adminStore";
 import {
   addToQuotationBag,
   openCombinedQuotationDrawer,
@@ -33,18 +42,34 @@ import {
   Check,
 } from "lucide-react";
 
-// The 7 official categories from the company catalog sheet
-type RoCategory =
-  | "domestic"
-  | "frp"
-  | "chiller"
-  | "ss"
-  | "atm"
-  | "bottling"
-  | "pouch";
+// Dynamic categories from adminStore
+type RoCategory = string;
 
 export default function RoQuotationGenerator() {
-  // Category & Model state matching handwritten sheet exactly
+  const [roCategories, setRoCategories] = useState<RoCategoryItem[]>(
+    DEFAULT_RO_CATEGORIES
+  );
+  const [roProducts, setRoProducts] = useState<RoProductItem[]>(
+    DEFAULT_RO_PRODUCTS
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      const cats = getRoCategories().filter((c) => c.isActive);
+      const prods = getRoProducts().filter((p) => p.isActive);
+      if (cats.length) setRoCategories(cats);
+      if (prods.length) setRoProducts(prods);
+    };
+    sync();
+    window.addEventListener("prigo-store-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("prigo-store-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  // Category & Model state
   const [qCategory, setQCategory] = useState<RoCategory>("domestic");
   const [qModel, setQModel] = useState<string>("aqua_fresh");
   const [qCompany, setQCompany] = useState<string>("Speed");
@@ -175,280 +200,81 @@ export default function RoQuotationGenerator() {
     setQuoteId(`MKJ-RO-${today.getFullYear()}-${randomHash}`);
   }, []);
 
-  // Category change handler with exact defaults
-  const handleCategoryChange = (cat: RoCategory) => {
-    setQCategory(cat);
-    if (cat === "domestic") {
-      setQModel("aqua_fresh");
-    } else if (cat === "frp") {
-      setQModel("500lph_frp");
-    } else if (cat === "chiller") {
-      setQModel("chiller_1_5");
-      setQCompany("Speed");
-    } else if (cat === "ss") {
-      setQModel("500lph_ss");
-    } else if (cat === "atm") {
-      setQModel("atm_coin");
-    } else if (cat === "bottling") {
-      setQModel("bottle_18");
-      setQCompany("Crown");
-    } else if (cat === "pouch") {
-      setQModel("pouch_machine");
-      setQCompany("Crown");
+  const catProducts = roProducts.filter((p) => p.categoryId === qCategory);
+  const selectedRoProduct =
+    catProducts.find((p) => p.modelKey === qModel) ||
+    catProducts[0] ||
+    roProducts[0];
+
+  const handleCategoryChange = (catId: RoCategory) => {
+    setQCategory(catId);
+    const matching = roProducts.filter((p) => p.categoryId === catId);
+    const firstProd = matching[0];
+    if (firstProd) {
+      setQModel(firstProd.modelKey);
+      if (firstProd.brandPrices.length > 0) {
+        setQCompany(firstProd.brandPrices[0].brandName);
+      }
     }
   };
 
-  // Company Brand options from handwritten note
-  const chillerCompanies = ["Speed", "Lancer", "Spoda", "Spitzer", "Commander"];
-  const packagingCompanies = ["Crown", "Chaitra"];
-
-  // Exact catalog pricing & specs strictly from handwritten sheet
+  // Dynamic catalog pricing & specs from adminStore
   const getQuoteDetails = () => {
-    let title = "";
-    let gross = 0;
-    let capacityOutput = "";
-    let categoryLabel = "";
-    let item1Name = "";
-    let item1Spec = "";
-    let item2Name = "";
-    let item2Spec = "";
-    let item3Name = "";
-    let item3Spec = "";
-    let item4Name = "";
-    let item4Spec = "";
-    let item5Name = "";
-    let item5Spec = "";
-    let item6Name = "";
-    let item6Spec = "";
-
-    // 1. Domestic RO (12 to 15 LPH)
-    if (qCategory === "domestic") {
-      categoryLabel = "Domestic RO (12 to 15 LPH)";
-      capacityOutput = "12 to 15 Litres / Hour";
-      item1Name = "RO Purification Core";
-      item1Spec = "High Rejection 75/100 GPD Thin Film Composite Membrane";
-      item2Name = "Booster Pump";
-      item2Spec = "Heavy-Duty 100 GPD Pure Copper Domestic Pump";
-      item3Name = "Pre-Filtration Tier";
-      item3Spec = "Spun Sediment + High Grade Granular Activated Carbon";
-      item4Name = "Post Treatment";
-      item4Spec = "Mineralizer / Copper & Alkaline Infusion Cartridge";
-      item5Name = "Cabinet & Storage Tank";
-      item5Spec = "10–12 Litre Food-Grade Anti-Bacterial ABS Body";
-      item6Name = "Electricals & Sensor";
-      item6Spec = "SMPS Power Adapter with Auto Cut-Off Float Valve";
-
-      if (qModel === "aqua_fresh") {
-        title = "Aqua Fresh Domestic RO (12 to 15 LPH)";
-        gross = 5000;
-      } else if (qModel === "aqua_swift") {
-        title = "Aqua X Swift Domestic RO (12 to 15 LPH)";
-        gross = 5000;
-      } else if (qModel === "nexus") {
-        title = "Nexus Domestic RO (12 to 15 LPH)";
-        gross = 6000;
-      } else {
-        title = "Piopure Domestic RO (12 to 15 LPH)";
-        gross = 6500;
-      }
-    }
-    // 2. FRP RO Plant (25 LPH to 2000 LPH)
-    else if (qCategory === "frp") {
-      categoryLabel = "FRP RO Plant";
-      item1Name = "High-Pressure Pump";
-      item1Spec = "Vertical Multistage High-Pressure Industrial Pump";
-      item2Name = "RO Membrane Core";
-      item2Spec = "Dow Filmtec / Toray High Salt Rejection TFC Membranes";
-      item3Name = "Pre-Treatment Dual Columns";
-      item3Spec = "Dual FRP Pressure Vessels with Sand & Activated Carbon Media";
-      item4Name = "Structural Skid";
-      item4Spec = "Heavy-Duty Corrosion-Resistant Powder Coated MS Skid";
-      item5Name = "Dosing & Pre-Filter";
-      item5Spec = "Automatic Chemical Antiscalant Dosing & 5-Micron Spun Housing";
-      item6Name = "Control Panel";
-      item6Spec = "Automatic RO Control Panel with Low & High Pressure Switches";
-
-      if (qModel === "25lph_frp") {
-        title = "25 LPH FRP Plant";
-        gross = 15000;
-        capacityOutput = "25 Litres / Hour";
-      } else if (qModel === "50lph_frp") {
-        title = "50 LPH FRP RO Plant";
-        gross = 30000;
-        capacityOutput = "50 Litres / Hour";
-      } else if (qModel === "100lph_frp") {
-        title = "100 LPH FRP RO Plant";
-        gross = 45000;
-        capacityOutput = "100 Litres / Hour";
-      } else if (qModel === "250lph_frp") {
-        title = "250 LPH FRP RO Plant";
-        gross = 65000;
-        capacityOutput = "250 Litres / Hour";
-      } else if (qModel === "500lph_frp") {
-        title = "500 LPH FRP RO Plant";
-        gross = 75000;
-        capacityOutput = "500 Litres / Hour";
-      } else if (qModel === "1000lph_frp") {
-        title = "1000 LPH FRP RO Plant";
-        gross = 105000;
-        capacityOutput = "1,000 Litres / Hour";
-      } else if (qModel === "1500lph_frp") {
-        title = "1500 LPH FRP RO Plant";
-        gross = 145000;
-        capacityOutput = "1,500 Litres / Hour";
-      } else {
-        title = "2000 LPH FRP RO Plant";
-        gross = 195000;
-        capacityOutput = "2,000 Litres / Hour";
-      }
-    }
-    // 3. AC Chiller (1.5 Ton & 2 Ton)
-    else if (qCategory === "chiller") {
-      categoryLabel = `AC Chiller (${qCompany})`;
-      item1Name = "Refrigeration Compressor";
-      item1Spec = `Heavy-Duty Rotary Compressor by ${qCompany}`;
-      item2Name = "Cooling Tank";
-      item2Spec = "Food-Grade Stainless Steel 304 Insulated Cooling Chamber";
-      item3Name = "Cooling Coils";
-      item3Spec = "High Heat Exchange Pure Copper Submerged Cooling Coils";
-      item4Name = "Cabinet Structure";
-      item4Spec = "Corrosion-Proof Heavy-Duty Industrial Powder-Coated Body";
-      item5Name = "Circulation Pump";
-      item5Spec = "High Flow Continuous Water Circulation Booster Pump";
-      item6Name = "Thermostat & Safety";
-      item6Spec = "Digital Temperature Controller (10°C to 15°C) & Overload Trip";
-
-      if (qModel === "chiller_1_5") {
-        title = `AC Chiller (1.5 Ton) - ${qCompany}`;
-        gross = 42000;
-        capacityOutput = "150 to 200 Litres / Hour Rapid Cooling";
-      } else {
-        title = `AC Chiller (2 Ton) - ${qCompany}`;
-        gross = 45000;
-        capacityOutput = "250 to 350 Litres / Hour Heavy-Duty Cooling";
-      }
-    }
-    // 4. SS RO Plant (Stainless Steel)
-    else if (qCategory === "ss") {
-      categoryLabel = "Stainless Steel (SS) RO Plant";
-      item1Name = "High-Pressure Pump";
-      item1Spec = "Sanitary Stainless Steel 304 Multistage High-Pressure Pump";
-      item2Name = "RO Membranes & Housing";
-      item2Spec = "Industrial Grade TFC RO Membranes with Stainless Steel Tubes";
-      item3Name = "Pre-Treatment Dual Vessels";
-      item3Spec = "Dual SS 304 Sanitary Vessels (Quartz Sand & Activated Carbon)";
-      item4Name = "Skid & High-Pressure Piping";
-      item4Spec = "All-SS 304 Food & Pharma Grade Structural Framework & Plumbing";
-      item5Name = "Dosing & Cartridge Filter";
-      item5Spec = "SS 304 Micron Cartridge Housing & Antiscalant Chemical Dosing";
-      item6Name = "Automated Control Panel";
-      item6Spec = "Fully Automatic Panel with Digital Rotameters & Pressure Gauges";
-
-      if (qModel === "500lph_ss") {
-        title = "500 LPH SS RO Plant";
-        gross = 145000;
-        capacityOutput = "500 Litres / Hour (Food & Pharma Grade)";
-      } else if (qModel === "1000lph_ss") {
-        title = "1000 LPH Stainless Steel RO Plant";
-        gross = 175000;
-        capacityOutput = "1,000 Litres / Hour (Sanitary Industrial Output)";
-      } else {
-        title = "2000 LPH Stainless Steel RO Plant";
-        gross = 265000;
-        capacityOutput = "2,000 Litres / Hour (High-Capacity SS Facility)";
-      }
-    }
-    // 5. ATM
-    else if (qCategory === "atm") {
-      categoryLabel = "Water ATM";
-      item1Name = "Dispensing Housing";
-      item1Spec = "Weatherproof Heavy Stainless Steel 304 Locking Kiosk";
-      item2Name = "Dispensing Solenoid Valve";
-      item2Spec = "High-Precision 12V/24V Food Grade Water Solenoid Valve";
-      item3Name = "Flow Measurement";
-      item3Spec = "Digital Pulse Hall-Effect Calibrated Water Flow Meter";
-      item4Name = "Audio & Visual Interface";
-      item4Spec = "Multi-Language Voice Prompt System & 16x2 Backlit LCD Screen";
-      item5Name = "Storage Interface";
-      item5Spec = "Direct RO Plant Integration Inlet with Low Level Float Sensor";
-
-      if (qModel === "atm_coin") {
-        title = "ATM Coin Reader only";
-        gross = 18500;
-        capacityOutput = "Automated Coin Operated Pure Water Dispensing";
-        item6Name = "Payment Mechanism";
-        item6Spec = "Anti-Tamper Coin Acceptor (Accepts Rs. 1, 2, 5, 10 & Tokens)";
-      } else {
-        title = "ATM Coin + QR Reader";
-        gross = 25500;
-        capacityOutput = "Dual Payment (Coin + Dynamic UPI QR) Dispensing";
-        item6Name = "Payment Mechanism";
-        item6Spec = "Dual Interface: Coin Acceptor + Dynamic Dynamic UPI QR Screen";
-      }
-    }
-    // 6. Bottle Filling & Capping Machine
-    else if (qCategory === "bottling") {
-      categoryLabel = `Bottle Filling & Capping Machine (${qCompany})`;
-      item1Name = "RFC Monoblock Assembly";
-      item1Spec = `Monoblock Rotary/Linear Rinsing, Filling & Capping by ${qCompany}`;
-      item2Name = "Filling Valves";
-      item2Spec = "SS 304 Sanitary Volumetric Zero-Drip Diving Liquid Nozzles";
-      item3Name = "Cap Feeding & Sealing";
-      item3Spec = "Vibratory Cap Elevator & Torque Controlled Screw Capping Heads";
-      item4Name = "Structural Framework";
-      item4Spec = "Heavy Stainless Steel 304 Body Structure with Safety Enclosure";
-      item5Name = "Conveyor System";
-      item5Spec = "Motorized Slat Chain Conveyor with Guide Rails";
-      item6Name = "Automation & Controls";
-      item6Spec = "Touchscreen PLC Control System with Variable Speed Drive";
-
-      if (qModel === "bottle_18") {
-        title = `18 BPM Bottle Filling & Capping Machine - ${qCompany}`;
-        gross = 180000;
-        capacityOutput = "18 Bottles / Minute (~1,080 Bottles / Hour)";
-      } else {
-        title = `22 BPM Bottle Filling & Capping Machine - ${qCompany}`;
-        gross = 235000;
-        capacityOutput = "22 Bottles / Minute (~1,320 Bottles / Hour)";
-      }
-    }
-    // 7. Pouch Packing Machine
-    else {
-      categoryLabel = `Pouch Packing Machine (${qCompany})`;
-      title = `Pouch Packing Machine - ${qCompany}`;
-      gross = 120000;
-      capacityOutput = "2,000 to 2,500 Pouches / Hour (200ml to 250ml)";
-      item1Name = "FFS Mechanism";
-      item1Spec = `Form, Fill & Seal Continuous Motion Machine by ${qCompany}`;
-      item2Name = "Film Feeding";
-      item2Spec = "Motorized Roll Film Unwinding with Photocell Sensor";
-      item3Name = "Film Sterilization";
-      item3Spec = "Inbuilt Ultraviolet (UV) Tube for Packaging Film Disinfection";
-      item4Name = "Dosing System";
-      item4Spec = "Positive Displacement Adjustable Piston Injection Dosing";
-      item5Name = "Sealing Jaws";
-      item5Spec = "Pneumatic / Mechanical Vertical & Horizontal Heated Sealing";
-      item6Name = "Structural Body";
-      item6Spec = "Heavy Cast Iron / MS Frame with Stainless Steel Outer Cladding";
+    const prod = selectedRoProduct;
+    if (!prod) {
+      return {
+        title: "RO System",
+        gross: 0,
+        capacityOutput: "",
+        categoryLabel: "",
+        item1Name: "",
+        item1Spec: "",
+        item2Name: "",
+        item2Spec: "",
+        item3Name: "",
+        item3Spec: "",
+        item4Name: "",
+        item4Spec: "",
+        item5Name: "",
+        item5Spec: "",
+        item6Name: "",
+        item6Spec: "",
+      };
     }
 
+    const catName =
+      roCategories.find((c) => c.id === prod.categoryId)?.name || prod.categoryId;
+    const hasBrands = prod.brandPrices && prod.brandPrices.length > 0;
+    const matchedBrand = hasBrands
+      ? prod.brandPrices.find((b) => b.brandName === qCompany) || prod.brandPrices[0]
+      : null;
+
+    const gross = matchedBrand ? matchedBrand.price : prod.price;
+    const title = matchedBrand
+      ? `${prod.title} - ${matchedBrand.brandName}`
+      : prod.title;
+    const categoryLabel = matchedBrand
+      ? `${catName} (${matchedBrand.brandName})`
+      : catName;
+
+    const bom = prod.bom || [];
     return {
       title,
       gross,
-      capacityOutput,
+      capacityOutput: prod.capacityOutput,
       categoryLabel,
-      item1Name,
-      item1Spec,
-      item2Name,
-      item2Spec,
-      item3Name,
-      item3Spec,
-      item4Name,
-      item4Spec,
-      item5Name,
-      item5Spec,
-      item6Name,
-      item6Spec,
+      item1Name: bom[0]?.name || "Primary Core",
+      item1Spec: bom[0]?.spec || "",
+      item2Name: bom[1]?.name || "Pump / Assembly",
+      item2Spec: bom[1]?.spec || "",
+      item3Name: bom[2]?.name || "Pre-Treatment",
+      item3Spec: bom[2]?.spec || "",
+      item4Name: bom[3]?.name || "Structure / Body",
+      item4Spec: bom[3]?.spec || "",
+      item5Name: bom[4]?.name || "Dosing / Filter",
+      item5Spec: bom[4]?.spec || "",
+      item6Name: bom[5]?.name || "Control / Panel",
+      item6Spec: bom[5]?.spec || "",
     };
   };
 
@@ -910,56 +736,22 @@ export default function RoQuotationGenerator() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 sm:gap-2.5 mb-6">
-              {[
-                {
-                  id: "domestic",
-                  label: "Domestic RO",
-                  sub: "12 to 15 LPH",
-                  icon: Droplets,
-                },
-                {
-                  id: "frp",
-                  label: "FRP RO Plant",
-                  sub: "25–2000 LPH",
-                  icon: Building2,
-                },
-                {
-                  id: "chiller",
-                  label: "AC Chiller",
-                  sub: "1.5 & 2.0 Ton",
-                  icon: Snowflake,
-                },
-                {
-                  id: "ss",
-                  label: "SS RO Plant",
-                  sub: "Stainless Steel",
-                  icon: Shield,
-                },
-                {
-                  id: "atm",
-                  label: "Water ATM",
-                  sub: "Coin & QR Reader",
-                  icon: CreditCard,
-                },
-                {
-                  id: "bottling",
-                  label: "Bottle Filling",
-                  sub: "18 & 22 BPM RFC",
-                  icon: Factory,
-                },
-                {
-                  id: "pouch",
-                  label: "Pouch Machine",
-                  sub: "Packing Machine",
-                  icon: Package,
-                },
-              ].map((cat) => {
-                const Icon = cat.icon;
+              {roCategories.map((cat) => {
+                const getRoIcon = (id: string) => {
+                  if (id === "domestic") return Droplets;
+                  if (id === "frp") return Building2;
+                  if (id === "chiller") return Snowflake;
+                  if (id === "ss") return Shield;
+                  if (id === "atm") return CreditCard;
+                  if (id === "bottling") return Factory;
+                  return Package;
+                };
+                const Icon = getRoIcon(cat.id);
                 const isSelected = qCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
-                    onClick={() => handleCategoryChange(cat.id as RoCategory)}
+                    onClick={() => handleCategoryChange(cat.id)}
                     className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer ${isSelected
                       ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30"
                       : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
@@ -975,308 +767,95 @@ export default function RoQuotationGenerator() {
                       )}
                     </div>
                     <div className="font-extrabold text-[11px] sm:text-xs leading-tight truncate">
-                      {cat.label}
+                      {cat.name}
                     </div>
                     <div className="hidden sm:block text-[10px] text-gray-500 font-medium mt-0.5 truncate">
-                      {cat.sub}
+                      {cat.badge || cat.subtitle}
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* STEP 2: Select Specific Model / Capacity from handwritten note */}
+            {/* STEP 2: Select Specific Model / Capacity from adminStore */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-xs sm:text-sm font-extrabold text-[#0c2340] tracking-wide uppercase">
                   2. Select Model / Capacity
                 </h4>
                 <span className="text-[10px] sm:text-xs text-emerald-700 font-bold">
-                  {qCategory === "domestic" && "12 to 15 LPH Range"}
-                  {qCategory === "frp" && "25 to 2000 LPH Range"}
-                  {qCategory === "chiller" && "1.5 & 2.0 Ton Cooling"}
-                  {qCategory === "ss" && "Food & Pharma Stainless Steel"}
-                  {qCategory === "atm" && "Automated Water Dispensers"}
-                  {qCategory === "bottling" && "High-Speed Bottling Lines"}
-                  {qCategory === "pouch" && "FFS Pouch Packaging Line"}
+                  {roCategories.find((c) => c.id === qCategory)?.subtitle ||
+                    roCategories.find((c) => c.id === qCategory)?.badge ||
+                    "Select Model"}
                 </span>
               </div>
 
-              {/* Dynamic Buttons Based on Category */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-                {/* 1. Domestic RO Models */}
-                {qCategory === "domestic" && (
-                  <>
-                    {[
-                      { id: "aqua_fresh", label: "Aqua Fresh", price: "Rs. 5,000", sub: "12 to 15 LPH" },
-                      { id: "aqua_swift", label: "Aqua X Swift", price: "Rs. 5,000", sub: "12 to 15 LPH" },
-                      { id: "nexus", label: "Nexus", price: "Rs. 6,000", sub: "12 to 15 LPH" },
-                      { id: "piopure", label: "Piopure", price: "Rs. 6,500", sub: "12 to 15 LPH" },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                          }`}
-                      >
-                        <div className="font-extrabold text-xs sm:text-sm leading-tight">
-                          {item.label}
-                        </div>
-                        <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
-                          {item.price}
-                        </div>
+                {catProducts.map((item) => {
+                  const isModelSelected = selectedRoProduct?.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setQModel(item.modelKey);
+                        if (
+                          item.brandPrices.length > 0 &&
+                          !item.brandPrices.some((b) => b.brandName === qCompany)
+                        ) {
+                          setQCompany(item.brandPrices[0].brandName);
+                        }
+                      }}
+                      className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${isModelSelected
+                        ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                        : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
+                        }`}
+                    >
+                      {item.isPopular && (
+                        <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">
+                          POPULAR
+                        </span>
+                      )}
+                      <div className="font-extrabold text-xs sm:text-sm leading-tight">
+                        {item.title}
+                      </div>
+                      <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
+                        Rs. {item.price.toLocaleString("en-IN")}
+                      </div>
+                      {item.subtitle && (
                         <div className="text-[10px] sm:text-xs text-gray-500 font-semibold mt-0.5">
-                          {item.sub}
+                          {item.subtitle}
                         </div>
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                {/* 2. FRP RO Plant (all 8 capacities from note) */}
-                {qCategory === "frp" && (
-                  <>
-                    {[
-                      { id: "25lph_frp", label: "25 LPH FRP Plant", price: "Rs. 15,000" },
-                      { id: "50lph_frp", label: "50 LPH FRP RO Plant", price: "Rs. 30,000" },
-                      { id: "100lph_frp", label: "100 LPH FRP RO Plant", price: "Rs. 45,000" },
-                      { id: "250lph_frp", label: "250 LPH FRP RO Plant", price: "Rs. 65,000" },
-                      { id: "500lph_frp", label: "500 LPH FRP RO Plant", price: "Rs. 75,000", popular: true },
-                      { id: "1000lph_frp", label: "1000 LPH FRP RO Plant", price: "Rs. 1,05,000" },
-                      { id: "1500lph_frp", label: "1500 LPH FRP RO Plant", price: "Rs. 1,45,000" },
-                      { id: "2000lph_frp", label: "2000 LPH FRP RO Plant", price: "Rs. 1,95,000" },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                          }`}
-                      >
-                        {item.popular && (
-                          <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">
-                            POPULAR
-                          </span>
-                        )}
-                        <div className="font-extrabold text-xs sm:text-sm leading-tight">
-                          {item.label}
-                        </div>
-                        <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
-                          {item.price}
-                        </div>
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                {/* 3. AC Chiller */}
-                {qCategory === "chiller" && (
-                  <>
-                    {[
-                      { id: "chiller_1_5", label: "AC Chiller (1.5 Ton)", price: "Rs. 42,000" },
-                      { id: "chiller_2_0", label: "AC Chiller (2 Ton)", price: "Rs. 45,000", popular: true },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                          }`}
-                      >
-                        {item.popular && (
-                          <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200">
-                            HEAVY DUTY
-                          </span>
-                        )}
-                        <div className="font-extrabold text-xs sm:text-sm leading-tight">
-                          {item.label}
-                        </div>
-                        <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
-                          {item.price}
-                        </div>
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                {/* 4. SS RO Plant */}
-                {qCategory === "ss" && (
-                  <>
-                    {[
-                      { id: "500lph_ss", label: "500 LPH SS RO Plant", price: "Rs. 1,45,000" },
-                      { id: "1000lph_ss", label: "1000 LPH Stainless Steel RO Plant", price: "Rs. 1,75,000", popular: true },
-                      { id: "2000lph_ss", label: "2000 LPH Stainless Steel RO Plant", price: "Rs. 2,65,000" },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                          }`}
-                      >
-                        {item.popular && (
-                          <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            PHARMA GRADE
-                          </span>
-                        )}
-                        <div className="font-extrabold text-xs sm:text-sm leading-tight">
-                          {item.label}
-                        </div>
-                        <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
-                          {item.price}
-                        </div>
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                {/* 5. ATM */}
-                {qCategory === "atm" && (
-                  <>
-                    {[
-                      { id: "atm_coin", label: "ATM Coin Reader only", price: "Rs. 18,500" },
-                      { id: "atm_qr", label: "ATM Coin + QR Reader", price: "Rs. 25,500", popular: true },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                          }`}
-                      >
-                        {item.popular && (
-                          <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
-                            DIGITAL UPI
-                          </span>
-                        )}
-                        <div className="font-extrabold text-xs sm:text-sm leading-tight">
-                          {item.label}
-                        </div>
-                        <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
-                          {item.price}
-                        </div>
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                {/* 6. Bottle Filling & Capping Machine */}
-                {qCategory === "bottling" && (
-                  <>
-                    {[
-                      { id: "bottle_18", label: "18 BPM", price: "Rs. 1,80,000", sub: "Bottle Filling & Capping Machine" },
-                      { id: "bottle_22", label: "22 BPM", price: "Rs. 2,35,000", sub: "Bottle Filling & Capping Machine", popular: true },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setQModel(item.id)}
-                        className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative ${qModel === item.id
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300"
-                          }`}
-                      >
-                        {item.popular && (
-                          <span className="absolute top-2 right-2 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">
-                            HIGH SPEED
-                          </span>
-                        )}
-                        <div className="font-extrabold text-xs sm:text-sm leading-tight">
-                          {item.label}
-                        </div>
-                        <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
-                          {item.price}
-                        </div>
-                        <div className="text-[10px] sm:text-xs text-gray-500 font-semibold mt-0.5">
-                          {item.sub}
-                        </div>
-                      </button>
-                    ))}
-                  </>
-                )}
-
-                {/* 7. Pouch Packing Machine */}
-                {qCategory === "pouch" && (
-                  <button
-                    onClick={() => setQModel("pouch_machine")}
-                    className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black col-span-2 sm:col-span-2"
-                  >
-                    <span className="text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 mb-1 inline-block">
-                      AUTOMATIC FFS
-                    </span>
-                    <div className="font-extrabold text-xs sm:text-sm leading-tight">
-                      Pouch Packing Machine
-                    </div>
-                    <div className="text-xs sm:text-base text-[#005ea6] font-black mt-1">
-                      Rs. 1,20,000/-
-                    </div>
-                    <div className="text-[10px] sm:text-xs text-gray-500 font-semibold mt-0.5">
-                      2,000 to 2,500 Pouches / Hour
-                    </div>
-                  </button>
-                )}
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* STEP 3: Company Selection (Strictly for Chiller, Bottling, and Pouch as specified on paper) */}
-            {qCategory === "chiller" && (
+            {/* STEP 3: Company / Brand Selection (if product has brandPrices) */}
+            {selectedRoProduct && selectedRoProduct.brandPrices.length > 0 && (
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-xs sm:text-sm font-extrabold text-[#0c2340] tracking-wide uppercase">
                     3. Select Company (Authorized OEM)
                   </h4>
                   <span className="text-[10px] sm:text-xs text-gray-500 font-semibold">
-                    Speed, Lancer, Spoda, Spitzer, Commander
+                    {selectedRoProduct.brandPrices.map((b) => b.brandName).join(", ")}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
-                  {chillerCompanies.map((comp) => {
-                    const isSelected = qCompany === comp;
+                  {selectedRoProduct.brandPrices.map((bp) => {
+                    const isSelected = qCompany === bp.brandName;
                     return (
                       <button
-                        key={comp}
-                        onClick={() => setQCompany(comp)}
+                        key={bp.brandId}
+                        onClick={() => setQCompany(bp.brandName)}
                         className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${isSelected
                           ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
                           : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
                           }`}
                       >
-                        <div className="text-xs sm:text-sm">{comp}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {(qCategory === "bottling" || qCategory === "pouch") && (
-              <div className="mb-6">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-xs sm:text-sm font-extrabold text-[#0c2340] tracking-wide uppercase">
-                    3. Select Company (Authorized OEM)
-                  </h4>
-                  <span className="text-[10px] sm:text-xs text-gray-500 font-semibold">
-                    Crown, Chaitra
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 max-w-md">
-                  {packagingCompanies.map((comp) => {
-                    const isSelected = qCompany === comp;
-                    return (
-                      <button
-                        key={comp}
-                        onClick={() => setQCompany(comp)}
-                        className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${isSelected
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
-                          }`}
-                      >
-                        <div className="text-xs sm:text-sm">{comp} Engineering</div>
+                        <div className="text-xs sm:text-sm">{bp.brandName}</div>
                       </button>
                     );
                   })}

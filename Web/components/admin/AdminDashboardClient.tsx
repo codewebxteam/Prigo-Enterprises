@@ -16,46 +16,162 @@ import {
   Lock,
   Sparkles,
   Phone,
+  Droplets,
+  Zap,
+  Cpu,
+  Megaphone,
+  Wrench,
+  CalendarClock,
+  BookOpen,
+  Mail,
+  Layers,
 } from "lucide-react";
 import {
-  SolarProductItem,
+  ElectricalCategoryItem,
+  ElectricalProductItem,
   CrmLead,
   RegisteredCustomer,
-  getSolarProducts,
-  saveSolarProducts,
-  resetSolarProducts,
+  ItTeamCase,
+  MarketingLead,
+  ServiceTicket,
+  AmcTicket,
+  DayBookEntry,
+  TeamMessage,
+  ErpAccountEntry,
+  ErpSaleItem,
+  ErpPurchaseItem,
+  ErpInventoryItem,
+  ErpSupplier,
+  AdminUser,
+  ROLE_PERMISSIONS,
+  AdminModuleKey,
+  getElectricalCategories,
+  saveElectricalCategories,
+  resetElectricalCategories,
+  getElectricalProducts,
+  saveElectricalProducts,
+  resetElectricalProducts,
   getCrmLeads,
   saveCrmLeads,
   getRegisteredCustomers,
   saveRegisteredCustomers,
   registerCustomerFromFrontend,
+  getItTeamCases,
+  saveItTeamCases,
+  addItTeamCase,
+  getMarketingLeads,
+  saveMarketingLeads,
+  getServiceTickets,
+  saveServiceTickets,
+  getAmcTickets,
+  saveAmcTickets,
+  getDayBookEntries,
+  saveDayBookEntries,
+  getTeamMessages,
+  saveTeamMessages,
+  getErpAccounts,
+  saveErpAccounts,
+  getErpSales,
+  saveErpSales,
+  getErpPurchases,
+  saveErpPurchases,
+  getErpInventory,
+  saveErpInventory,
+  getErpSuppliers,
+  saveErpSuppliers,
+  getAdminUsers,
+  saveAdminUsers,
+  resetAllAdminData,
 } from "@/lib/adminStore";
-import SolarProductsManager from "./SolarProductsManager";
+import ElectricalCatalogManager from "./ElectricalCatalogManager";
 import CrmPipelineManager from "./CrmPipelineManager";
 import RegisteredCustomersManager from "./RegisteredCustomersManager";
+import ItTeamManager from "./ItTeamManager";
+import MarketingManager from "./MarketingManager";
+import ServiceManager from "./ServiceManager";
+import AmcManager from "./AmcManager";
+import DayBookManager from "./DayBookManager";
+import TaskMessagesManager from "./TaskMessagesManager";
+import ErpManager from "./ErpManager";
+import AdminControlManager from "./AdminControlManager";
 
-type AdminTab = "overview" | "solar" | "crm" | "customers";
+type AdminTab =
+  | "crm"
+  | "erp"
+  | "service"
+  | "it_team"
+  | "marketing"
+  | "amc"
+  | "overview"
+  | "electrical"
+  | "customers"
+  | "daybook"
+  | "messages";
 
 export default function AdminDashboardClient() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
   const [loginEmail, setLoginEmail] = useState("admin@prigoenergy.com");
   const [loginPass, setLoginPass] = useState("prigo@2026");
   const [loginError, setLoginError] = useState("");
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("overview");
-  const [solarProducts, setSolarProducts] = useState<SolarProductItem[]>([]);
+  const [activeTab, setActiveTab] = useState<AdminTab>("crm");
+  const [electricalCategories, setElectricalCategories] = useState<ElectricalCategoryItem[]>([]);
+  const [electricalProducts, setElectricalProducts] = useState<ElectricalProductItem[]>([]);
   const [leads, setLeads] = useState<CrmLead[]>([]);
   const [customers, setCustomers] = useState<RegisteredCustomer[]>([]);
+  const [itCases, setItCases] = useState<ItTeamCase[]>([]);
+  const [marketingLeads, setMarketingLeads] = useState<MarketingLead[]>([]);
+  const [serviceTickets, setServiceTickets] = useState<ServiceTicket[]>([]);
+  const [amcTickets, setAmcTickets] = useState<AmcTicket[]>([]);
+  const [dayBookEntries, setDayBookEntries] = useState<DayBookEntry[]>([]);
+  const [teamMessages, setTeamMessages] = useState<TeamMessage[]>([]);
+  const [erpAccounts, setErpAccounts] = useState<ErpAccountEntry[]>([]);
+  const [erpSales, setErpSales] = useState<ErpSaleItem[]>([]);
+  const [erpPurchases, setErpPurchases] = useState<ErpPurchaseItem[]>([]);
+  const [erpInventory, setErpInventory] = useState<ErpInventoryItem[]>([]);
+  const [erpSuppliers, setErpSuppliers] = useState<ErpSupplier[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [toast, setToast] = useState<string>("");
+
+  const loadAllState = () => {
+    setElectricalCategories(getElectricalCategories());
+    setElectricalProducts(getElectricalProducts());
+    setLeads(getCrmLeads());
+    setCustomers(getRegisteredCustomers());
+    setItCases(getItTeamCases());
+    setMarketingLeads(getMarketingLeads());
+    setServiceTickets(getServiceTickets());
+    setAmcTickets(getAmcTickets());
+    setDayBookEntries(getDayBookEntries());
+    setTeamMessages(getTeamMessages());
+    setErpAccounts(getErpAccounts());
+    setErpSales(getErpSales());
+    setErpPurchases(getErpPurchases());
+    setErpInventory(getErpInventory());
+    setErpSuppliers(getErpSuppliers());
+    setAdminUsers(getAdminUsers());
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const auth = window.sessionStorage.getItem("prigo_admin_auth");
-      if (auth === "true") setIsAuthenticated(true);
+      const savedUserRaw = window.sessionStorage.getItem("prigo_admin_user");
+      if (auth === "true") {
+        setIsAuthenticated(true);
+        if (savedUserRaw) {
+          try {
+            const parsed = JSON.parse(savedUserRaw) as AdminUser;
+            setCurrentUser(parsed);
+            const allowed = ROLE_PERMISSIONS[parsed.role] || ROLE_PERMISSIONS.Admin;
+            if (allowed.length > 0) setActiveTab(allowed[0]);
+          } catch {
+            // fallback
+          }
+        }
+      }
     }
-    setSolarProducts(getSolarProducts());
-    setLeads(getCrmLeads());
-    setCustomers(getRegisteredCustomers());
+    loadAllState();
   }, []);
 
   const showToast = (msg: string) => {
@@ -65,37 +181,40 @@ export default function AdminDashboardClient() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      loginEmail.trim().toLowerCase() === "admin@prigoenergy.com" &&
-      loginPass === "prigo@2026"
-    ) {
+    const emailLower = loginEmail.trim().toLowerCase();
+    const usersList = adminUsers.length ? adminUsers : getAdminUsers();
+    const matchedUser = usersList.find(
+      (u) =>
+        u.email.toLowerCase() === emailLower &&
+        (u.password || "prigo@2026") === loginPass
+    );
+
+    if (matchedUser) {
+      if (!matchedUser.isActive) {
+        setLoginError("This staff account is currently disabled by Admin.");
+        return;
+      }
       setIsAuthenticated(true);
+      setCurrentUser(matchedUser);
       setLoginError("");
+      const allowed = ROLE_PERMISSIONS[matchedUser.role] || ROLE_PERMISSIONS.Admin;
+      if (allowed.length > 0) setActiveTab(allowed[0]);
       if (typeof window !== "undefined") {
         window.sessionStorage.setItem("prigo_admin_auth", "true");
+        window.sessionStorage.setItem("prigo_admin_user", JSON.stringify(matchedUser));
       }
     } else {
-      setLoginError("Invalid credentials. Use admin@prigoenergy.com / prigo@2026");
+      setLoginError("Invalid email or password. Try a quick role button below.");
     }
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+    setCurrentUser(null);
     if (typeof window !== "undefined") {
       window.sessionStorage.removeItem("prigo_admin_auth");
+      window.sessionStorage.removeItem("prigo_admin_user");
     }
-  };
-
-  const handleSaveSolar = (updated: SolarProductItem[]) => {
-    setSolarProducts(updated);
-    saveSolarProducts(updated);
-    showToast("Solar catalog updated successfully!");
-  };
-
-  const handleResetSolar = () => {
-    const defaults = resetSolarProducts();
-    setSolarProducts(defaults);
-    showToast("Solar catalog restored to defaults.");
   };
 
   const handleSaveLeads = (updated: CrmLead[]) => {
@@ -107,12 +226,12 @@ export default function AdminDashboardClient() {
   const handleSaveCustomers = (updated: RegisteredCustomer[]) => {
     setCustomers(updated);
     saveRegisteredCustomers(updated);
-    showToast("Registered customer records saved.");
+    showToast("Client records saved.");
   };
 
   const handleConvertLeadToCustomer = (lead: CrmLead) => {
     const updatedLeads = leads.map((l) =>
-      l.id === lead.id ? { ...l, stage: "Converted" as const } : l
+      l.id === lead.id ? { ...l, stage: "Deal Close" as const } : l
     );
     setLeads(updatedLeads);
     saveCrmLeads(updatedLeads);
@@ -129,18 +248,98 @@ export default function AdminDashboardClient() {
       )}`,
       totalAmount: lead.estimatedValue,
       notes: lead.notes,
+      noteLogs: lead.noteLogs,
+      workStatus: "Work Started",
     });
     setCustomers(getRegisteredCustomers());
-    showToast(`${lead.name} converted to Registered Customer!`);
+
+    if (lead.vertical === "Solar" || lead.vertical === "Hybrid electric") {
+      addItTeamCase({
+        customerName: lead.name,
+        phone: lead.phone,
+        address: lead.address,
+        projectTitle: lead.interestedProduct,
+        systemKw: lead.interestedProduct.match(/\d+(\.\d+)?\s*kW/i)?.[0] || "3 kW",
+        stage: "Raw",
+        assignedTo: "IT & Portal Desk",
+        notes: lead.notes || "Auto-created from CRM Deal Close.",
+        noteLogs: lead.noteLogs,
+      });
+      setItCases(getItTeamCases());
+    }
+
+    showToast(
+      lead.vertical === "Solar" || lead.vertical === "Hybrid electric"
+        ? `${lead.name} moved to Customers & IT Team!`
+        : `${lead.name} moved to Customers!`
+    );
+  };
+
+  const handleSaveItCases = (updated: ItTeamCase[]) => {
+    setItCases(updated);
+    saveItTeamCases(updated);
+    showToast("IT Team pipeline updated.");
+  };
+
+  const handleSaveMarketingLeads = (updated: MarketingLead[]) => {
+    setMarketingLeads(updated);
+    saveMarketingLeads(updated);
+    showToast("Marketing pipeline updated.");
+  };
+
+  const handleMarketingMaturity = (lead: MarketingLead) => {
+    const updated = marketingLeads.map((l) =>
+      l.id === lead.id ? { ...l, stage: "Maturity" as const } : l
+    );
+    setMarketingLeads(updated);
+    saveMarketingLeads(updated);
+
+    registerCustomerFromFrontend({
+      name: lead.name,
+      phone: lead.phone,
+      address: lead.address,
+      vertical: lead.vertical,
+      registeredProduct: lead.projectDetails,
+      quotationRef: `MKJ-MKT-${new Date().getFullYear()}-${Math.floor(
+        1000 + Math.random() * 9000
+      )}`,
+      totalAmount: lead.estimatedValue,
+      notes: lead.notes,
+      noteLogs: lead.noteLogs,
+      workStatus: "Work Started",
+    });
+    setCustomers(getRegisteredCustomers());
+
+    if (lead.vertical === "Solar" || lead.vertical === "Hybrid electric") {
+      addItTeamCase({
+        customerName: lead.name,
+        phone: lead.phone,
+        address: lead.address,
+        projectTitle: lead.projectDetails,
+        systemKw: lead.projectDetails.match(/\d+(\.\d+)?\s*kW/i)?.[0] || "5 kW",
+        stage: "Raw",
+        assignedTo: "IT & Portal Desk",
+        notes: lead.notes || "Auto-created from Marketing Maturity.",
+        noteLogs: lead.noteLogs,
+      });
+      setItCases(getItTeamCases());
+    }
+
+    showToast(`${lead.name} matured & moved to Customers!`);
   };
 
   // KPI Metrics
-  const activeSolarCount = solarProducts.filter((p) => p.isActive).length;
+  const solarEnquiryCount = leads.filter((l) => l.vertical === "Solar").length;
+  const roEnquiryCount = leads.filter((l) => l.vertical === "RO & Water").length;
   const openLeadsCount = leads.filter(
-    (l) => l.stage !== "Converted" && l.stage !== "Lost"
+    (l) =>
+      l.stage !== "Deal Close" &&
+      l.stage !== "Converted" &&
+      l.stage !== "Not Interested" &&
+      l.stage !== "Lost"
   ).length;
   const pipelineValue = leads
-    .filter((l) => l.stage !== "Lost")
+    .filter((l) => l.stage !== "Not Interested" && l.stage !== "Lost")
     .reduce((sum, l) => sum + (l.estimatedValue || 0), 0);
   const totalCustomerRevenue = customers.reduce(
     (sum, c) => sum + (c.totalAmount || 0),
@@ -205,9 +404,29 @@ export default function AdminDashboardClient() {
               Sign In to Admin Panel
             </button>
 
-            <div className="bg-blue-50/70 rounded-xl p-3 border border-blue-100 text-[11px] text-gray-600 text-center">
-              Demo Credentials pre-filled: <strong>admin@prigoenergy.com</strong>{" "}
-              / <strong>prigo@2026</strong>
+            <div className="bg-blue-50/70 rounded-xl p-3 border border-blue-100 text-[11px] text-gray-600 space-y-2">
+              <div className="text-center font-bold text-[#0c2340]">
+                Quick Staff Role Login (Password: prigo@2026)
+              </div>
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {(adminUsers.length ? adminUsers : getAdminUsers())
+                  .filter((u) => u.isActive)
+                  .slice(0, 4)
+                  .map((u) => (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => {
+                        setLoginEmail(u.email);
+                        setLoginPass(u.password || "prigo@2026");
+                        setLoginError("");
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-[10px] font-black text-[#005ea6] hover:bg-blue-100 cursor-pointer"
+                    >
+                      {u.role} ({u.name.split(" ")[0]})
+                    </button>
+                  ))}
+              </div>
             </div>
 
             <div className="text-center pt-2">
@@ -249,56 +468,54 @@ export default function AdminDashboardClient() {
             <p className="text-[11px] text-blue-200/80">
               MK Jantabazar Equipment Pvt. Ltd.
             </p>
+            {currentUser && (
+              <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[10px] font-black text-emerald-300">
+                <span>{currentUser.name}</span>
+                <span className="text-orange-300">• {currentUser.role}</span>
+              </div>
+            )}
           </div>
 
           <nav className="p-3 flex lg:flex-col gap-1.5 overflow-x-auto">
-            <button
-              onClick={() => setActiveTab("overview")}
-              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                activeTab === "overview"
-                  ? "bg-[#005ea6] text-white shadow-md"
-                  : "text-blue-100 hover:bg-white/10"
-              }`}
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              <span>Overview</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("solar")}
-              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                activeTab === "solar"
-                  ? "bg-gradient-to-r from-[#F47721] to-[#e06616] text-white shadow-md"
-                  : "text-blue-100 hover:bg-white/10"
-              }`}
-            >
-              <Sun className="w-4 h-4" />
-              <span>Solar Products ({solarProducts.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("crm")}
-              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                activeTab === "crm"
-                  ? "bg-[#005ea6] text-white shadow-md"
-                  : "text-blue-100 hover:bg-white/10"
-              }`}
-            >
-              <Briefcase className="w-4 h-4" />
-              <span>CRM Pipeline ({leads.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("customers")}
-              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
-                activeTab === "customers"
-                  ? "bg-[#005ea6] text-white shadow-md"
-                  : "text-blue-100 hover:bg-white/10"
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              <span>Registered Customers ({customers.length})</span>
-            </button>
+            {[
+              { id: "crm", label: `1. CRM (${leads.length})`, icon: Briefcase },
+              { id: "erp", label: `2. ERP (${erpSales.length})`, icon: Layers },
+              { id: "service", label: `3. Service (${serviceTickets.length})`, icon: Wrench },
+              { id: "it_team", label: `4. IT Team (${itCases.length})`, icon: Cpu },
+              { id: "marketing", label: `5. Marketing (${marketingLeads.length})`, icon: Megaphone },
+              { id: "amc", label: `6. AMC (${amcTickets.length})`, icon: CalendarClock },
+              { id: "overview", label: "7. Admin / Overview", icon: LayoutDashboard },
+              { id: "customers", label: `8. Customers (${customers.length})`, icon: Users },
+              { id: "daybook", label: `9. Day Book (${dayBookEntries.length})`, icon: BookOpen },
+              { id: "messages", label: `10. Task / Messages (${teamMessages.length})`, icon: Mail },
+              { id: "electrical", label: `Electrical Catalog (${electricalProducts.length})`, icon: Zap },
+            ]
+              .filter((item) => {
+                const allowed = currentUser
+                  ? ROLE_PERMISSIONS[currentUser.role]
+                  : ROLE_PERMISSIONS.Admin;
+                return allowed.includes(item.id as AdminModuleKey);
+              })
+              .map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id as AdminTab)}
+                  className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#F47721] to-[#e06616] text-white shadow-md"
+                      : "text-blue-100 hover:bg-white/10"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 flex-shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                </button>
+              );
+            })}
           </nav>
         </div>
 
@@ -326,10 +543,17 @@ export default function AdminDashboardClient() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-[#0c2340]">
-              {activeTab === "overview" && "Business Overview & Analytics"}
-              {activeTab === "solar" && "Solar Products Upload & Catalog"}
-              {activeTab === "crm" && "CRM Lead Pipeline & Follow-Ups"}
-              {activeTab === "customers" && "Registered Customers Directory"}
+              {activeTab === "crm" && "1. CRM — Solar & RO Lead Pipeline"}
+              {activeTab === "erp" && "2. ERP — Accounts, Sales, Purchase & Inventory"}
+              {activeTab === "service" && "3. Service — Field Ticket Tracker"}
+              {activeTab === "it_team" && "4. IT Team — Login, Bank, Installation, DISCOM & Subsidy"}
+              {activeTab === "marketing" && "5. Marketing — Lead to Maturity Pipeline"}
+              {activeTab === "amc" && "6. AMC — Service Punch & Schedule"}
+              {activeTab === "overview" && "7. Admin — Business Overview & Analytics"}
+              {activeTab === "customers" && "8. Customers — Solar, RO & Hybrid Electric"}
+              {activeTab === "daybook" && "9. Day Book / Diary"}
+              {activeTab === "messages" && "10. Task / Messages"}
+              {activeTab === "electrical" && "Electrical & Appliances Upload & Catalog"}
             </h1>
             <p className="text-xs text-gray-500 font-medium">
               Frontend localStorage workspace • Changes sync across Solar, RO &amp; Contact forms
@@ -353,31 +577,50 @@ export default function AdminDashboardClient() {
           </div>
         </div>
 
-        {/* OVERVIEW TAB */}
+        {/* 7. ADMIN / OVERVIEW TAB */}
         {activeTab === "overview" && (
           <div className="space-y-6">
+            <AdminControlManager
+              leads={leads}
+              customers={customers}
+              itCases={itCases}
+              serviceTickets={serviceTickets}
+              amcTickets={amcTickets}
+              erpSales={erpSales}
+              users={adminUsers}
+              onSaveUsers={(updated) => {
+                setAdminUsers(updated);
+                saveAdminUsers(updated);
+                showToast("Admin users updated.");
+              }}
+              onResetAll={() => {
+                resetAllAdminData();
+                loadAllState();
+                showToast("All application panel data reset to defaults.");
+              }}
+            />
             {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <div
-                onClick={() => setActiveTab("solar")}
+                onClick={() => setActiveTab("crm")}
                 className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold text-gray-500">
-                    Active Solar Systems
+                    Solar &amp; RO Enquiries
                   </span>
                   <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                     <Sun className="w-5 h-5" />
                   </div>
                 </div>
                 <div className="text-2xl font-black text-[#0c2340]">
-                  {activeSolarCount}{" "}
+                  {solarEnquiryCount}{" "}
                   <span className="text-xs font-semibold text-gray-400">
-                    / {solarProducts.length} total
+                    Solar • {roEnquiryCount} RO
                   </span>
                 </div>
                 <div className="text-[11px] font-bold text-[#005ea6] mt-1">
-                  Manage Solar Upload &amp; Pricing →
+                  View Solar Enquiries →
                 </div>
               </div>
 
@@ -535,12 +778,129 @@ export default function AdminDashboardClient() {
           </div>
         )}
 
-        {/* SOLAR PRODUCTS CRUD TAB */}
-        {activeTab === "solar" && (
-          <SolarProductsManager
-            products={solarProducts}
-            onSave={handleSaveSolar}
-            onReset={handleResetSolar}
+        {/* 3. SERVICE TAB */}
+        {activeTab === "service" && (
+          <ServiceManager
+            tickets={serviceTickets}
+            onSaveTickets={(updated) => {
+              setServiceTickets(updated);
+              saveServiceTickets(updated);
+              showToast("Service tickets updated.");
+            }}
+          />
+        )}
+
+        {/* 4. IT TEAM TAB */}
+        {activeTab === "it_team" && (
+          <ItTeamManager cases={itCases} onSaveCases={handleSaveItCases} />
+        )}
+
+        {/* 5. MARKETING TAB */}
+        {activeTab === "marketing" && (
+          <MarketingManager
+            leads={marketingLeads}
+            onSaveLeads={handleSaveMarketingLeads}
+            onMaturityConvert={handleMarketingMaturity}
+          />
+        )}
+
+        {/* 6. AMC TAB */}
+        {activeTab === "amc" && (
+          <AmcManager
+            tickets={amcTickets}
+            onSaveTickets={(updated) => {
+              setAmcTickets(updated);
+              saveAmcTickets(updated);
+              showToast("AMC tickets updated.");
+            }}
+          />
+        )}
+
+        {/* 9. DAY BOOK / DIARY TAB */}
+        {activeTab === "daybook" && (
+          <DayBookManager
+            entries={dayBookEntries}
+            onSaveEntries={(updated) => {
+              setDayBookEntries(updated);
+              saveDayBookEntries(updated);
+              showToast("Day Book saved.");
+            }}
+          />
+        )}
+
+        {/* 10. TASK / MESSAGES TAB */}
+        {activeTab === "messages" && (
+          <TaskMessagesManager
+            messages={teamMessages}
+            onSaveMessages={(updated) => {
+              setTeamMessages(updated);
+              saveTeamMessages(updated);
+              showToast("Messages & Tasks updated.");
+            }}
+          />
+        )}
+
+        {/* 2. ERP TAB */}
+        {activeTab === "erp" && (
+          <ErpManager
+            accounts={erpAccounts}
+            onSaveAccounts={(updated) => {
+              setErpAccounts(updated);
+              saveErpAccounts(updated);
+              showToast("ERP Accounts updated.");
+            }}
+            sales={erpSales}
+            onSaveSales={(updated) => {
+              setErpSales(updated);
+              saveErpSales(updated);
+              showToast("ERP Sales updated.");
+            }}
+            purchases={erpPurchases}
+            onSavePurchases={(updated) => {
+              setErpPurchases(updated);
+              saveErpPurchases(updated);
+              showToast("ERP Purchases updated.");
+            }}
+            inventory={erpInventory}
+            onSaveInventory={(updated) => {
+              setErpInventory(updated);
+              saveErpInventory(updated);
+              showToast("ERP Inventory updated.");
+            }}
+            suppliers={erpSuppliers}
+            onSaveSuppliers={(updated) => {
+              setErpSuppliers(updated);
+              saveErpSuppliers(updated);
+              showToast("ERP Suppliers updated.");
+            }}
+          />
+        )}
+
+        {/* ELECTRICAL & APPLIANCES CRUD TAB */}
+        {activeTab === "electrical" && (
+          <ElectricalCatalogManager
+            categories={electricalCategories}
+            onSaveCategories={(updated) => {
+              setElectricalCategories(updated);
+              saveElectricalCategories(updated);
+              showToast("Electrical categories updated!");
+            }}
+            onResetCategories={() => {
+              const defs = resetElectricalCategories();
+              setElectricalCategories(defs);
+              showToast("Electrical categories restored to defaults.");
+            }}
+            products={electricalProducts}
+            onSaveProducts={(updated) => {
+              setElectricalProducts(updated);
+              saveElectricalProducts(updated);
+              showToast("Electrical products updated!");
+            }}
+            onResetProducts={() => {
+              const defs = resetElectricalProducts();
+              setElectricalProducts(defs);
+              showToast("Electrical products restored to defaults.");
+            }}
           />
         )}
 

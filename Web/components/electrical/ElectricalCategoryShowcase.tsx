@@ -1,69 +1,41 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Wind, Snowflake, Shirt, Fan, Zap } from "lucide-react";
+import {
+  getElectricalCategories,
+  DEFAULT_ELECTRICAL_CATEGORIES,
+  ElectricalCategoryItem,
+} from "@/lib/adminStore";
 
-interface CategoryItem {
-  id: string;
-  name: string;
-  tagline: string;
-  ctaText: string;
-  ctaHref: string;
-  image: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const categories: CategoryItem[] = [
-  {
-    id: "ac",
-    name: "AIR CONDITIONERS",
-    tagline: "Cool comfort, all season.",
-    ctaText: "Explore ACs",
-    ctaHref: "#products",
-    image: "/images/review-ac.jpg",
-    icon: Snowflake,
-  },
-  {
-    id: "refrigerators",
-    name: "REFRIGERATORS",
-    tagline: "Freshness that lasts.",
-    ctaText: "Explore Refrigerators",
-    ctaHref: "#products",
-    image: "/images/card-appliances.jpg",
-    icon: Wind,
-  },
-  {
-    id: "washing",
-    name: "WASHING MACHINES",
-    tagline: "Care made effortless.",
-    ctaText: "Explore Washing Machines",
-    ctaHref: "#products",
-    image: "/images/service-appliance.jpg",
-    icon: Shirt,
-  },
-  {
-    id: "coolers",
-    name: "AIR COOLERS",
-    tagline: "A refreshing way to beat the heat.",
-    ctaText: "Explore Coolers",
-    ctaHref: "#products",
-    image: "/images/card-appliances.jpg",
-    icon: Fan,
-  },
-  {
-    id: "electrical",
-    name: "ELECTRICAL ESSENTIALS",
-    tagline: "The essentials that power your home.",
-    ctaText: "Explore Electricals",
-    ctaHref: "#products",
-    image: "/images/vertical-electric.jpg",
-    icon: Zap,
-  },
-];
+const getCatIcon = (id: string) => {
+  if (id === "ac") return Snowflake;
+  if (id === "refrigerators") return Wind;
+  if (id === "washing") return Shirt;
+  if (id === "coolers") return Fan;
+  return Zap;
+};
 
 export default function ElectricalCategoryShowcase() {
+  const [categories, setCategories] = useState<ElectricalCategoryItem[]>(
+    DEFAULT_ELECTRICAL_CATEGORIES
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      const items = getElectricalCategories().filter((c) => c.isActive);
+      if (items.length) setCategories(items);
+    };
+    sync();
+    window.addEventListener("prigo-store-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("prigo-store-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
   return (
     <section className="w-full bg-white py-16 sm:py-20 lg:py-24 border-b border-gray-100">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
@@ -83,10 +55,10 @@ export default function ElectricalCategoryShowcase() {
           </p>
         </div>
 
-        {/* 5-Category Editorial Grid */}
+        {/* Category Editorial Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           {categories.map((cat) => {
-            const IconComp = cat.icon;
+            const IconComp = getCatIcon(cat.id);
             return (
               <div
                 key={cat.id}
@@ -121,7 +93,7 @@ export default function ElectricalCategoryShowcase() {
 
                   <div className="pt-2 border-t border-gray-200/60">
                     <Link
-                      href={cat.ctaHref}
+                      href="#products"
                       className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0786B9] group-hover:text-[#F47721] transition-colors"
                     >
                       <span>{cat.ctaText}</span>

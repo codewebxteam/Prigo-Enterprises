@@ -6,7 +6,6 @@ import {
   Plus,
   Download,
   Phone,
-  Share2,
   Edit3,
   Trash2,
   Eye,
@@ -14,12 +13,33 @@ import {
   MapPin,
   ShieldCheck,
   FileText,
+  StickyNote,
 } from "lucide-react";
 import {
   RegisteredCustomer,
   CrmVertical,
   AmcStatus,
+  WorkStatus,
+  NoteEntry,
+  createNoteEntry,
+  formatNoteTimestamp,
 } from "@/lib/adminStore";
+import NotesTimelineModal from "./NotesTimelineModal";
+import { downloadClientsPdfReport } from "@/lib/adminPdfReports";
+
+const WORK_STATUSES: WorkStatus[] = [
+  "Work Started",
+  "Ongoing",
+  "Completed",
+  "Paused",
+];
+
+const WORK_STATUS_COLORS: Record<WorkStatus, string> = {
+  "Work Started": "bg-sky-50 text-sky-700 border-sky-200",
+  Ongoing: "bg-amber-50 text-amber-800 border-amber-200",
+  Completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Paused: "bg-red-50 text-red-700 border-red-200",
+};
 
 interface RegisteredCustomersManagerProps {
   customers: RegisteredCustomer[];
@@ -41,12 +61,14 @@ const emptyCustomer = (count: number): RegisteredCustomer => ({
   totalAmount: 0,
   registrationDate: new Date().toISOString().split("T")[0],
   amcStatus: "Active",
+  workStatus: "Work Started",
   warrantyExpiry: new Date(
     new Date().setFullYear(new Date().getFullYear() + 1)
   )
     .toISOString()
     .split("T")[0],
   notes: "",
+  noteLogs: [],
 });
 
 export default function RegisteredCustomersManager({
@@ -55,11 +77,13 @@ export default function RegisteredCustomersManager({
 }: RegisteredCustomersManagerProps) {
   const [search, setSearch] = useState("");
   const [verticalFilter, setVerticalFilter] = useState<CrmVertical | "all">("all");
+  const [workStatusFilter, setWorkStatusFilter] = useState<WorkStatus | "all">("all");
   const [amcFilter, setAmcFilter] = useState<AmcStatus | "all">("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [viewCustomer, setViewCustomer] = useState<RegisteredCustomer | null>(
     null
   );
+  const [notesCustomerId, setNotesCustomerId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<RegisteredCustomer>(
     emptyCustomer(customers.length)
@@ -69,6 +93,9 @@ export default function RegisteredCustomersManager({
     const matchesVertical =
       verticalFilter === "all" || c.vertical === verticalFilter;
     const matchesAmc = amcFilter === "all" || c.amcStatus === amcFilter;
+    const currentWork = c.workStatus || "Work Started";
+    const matchesWork =
+      workStatusFilter === "all" || currentWork === workStatusFilter;
     const q = search.toLowerCase();
     const matchesSearch =
       !q ||
@@ -77,7 +104,7 @@ export default function RegisteredCustomersManager({
       c.customerId.toLowerCase().includes(q) ||
       c.address.toLowerCase().includes(q) ||
       c.registeredProduct.toLowerCase().includes(q);
-    return matchesVertical && matchesAmc && matchesSearch;
+    return matchesVertical && matchesAmc && matchesWork && matchesSearch;
   });
 
   const openCreateModal = () => {
@@ -96,15 +123,53 @@ export default function RegisteredCustomersManager({
     onSaveCustomers(customers.filter((c) => c.id !== id));
   };
 
+  const handleWorkStatusChange = (id: string, status: WorkStatus) => {
+    onSaveCustomers(
+      customers.map((c) => (c.id === id ? { ...c, workStatus: status } : c))
+    );
+  };
+
+  const handleAddNote = (customerId: string, entry: NoteEntry) => {
+    onSaveCustomers(
+      customers.map((c) => {
+        if (c.id !== customerId) return c;
+        const existingLogs: NoteEntry[] =
+          c.noteLogs && c.noteLogs.length > 0
+            ? c.noteLogs
+            : c.notes?.trim()
+            ? [{ id: "legacy", text: c.notes.trim(), createdAt: c.registrationDate }]
+            : [];
+        return {
+          ...c,
+          notes: entry.text,
+          noteLogs: [entry, ...existingLogs],
+        };
+      })
+    );
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const payload: RegisteredCustomer = {
+      ...form,
+      workStatus: form.workStatus || "Work Started",
+      noteLogs:
+        form.noteLogs && form.noteLogs.length > 0
+          ? form.noteLogs
+          : form.notes?.trim()
+          ? [createNoteEntry(form.notes.trim())]
+          : [],
+    };
     if (editingId) {
-      onSaveCustomers(customers.map((c) => (c.id === editingId ? form : c)));
+      onSaveCustomers(customers.map((c) => (c.id === editingId ? payload : c)));
     } else {
-      onSaveCustomers([form, ...customers]);
+      onSaveCustomers([payload, ...customers]);
     }
     setModalOpen(false);
   };
+
+  const activeNotesCustomer =
+    customers.find((c) => c.id === notesCustomerId) || null;
 
   const handleExportCsv = () => {
     const headers = [
@@ -149,6 +214,41 @@ export default function RegisteredCustomersManager({
 
   return (
     <div className="space-y-6">
+      {/* Customers Category Sub-Tabs (1. Solar, 2. RO, 3. Hybrid electric) */}
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-xs">
+        {[
+          { id: "all", label: `All Clients (${customers.length})` },
+          {
+            id: "Solar",
+            label: `1. Solar (${customers.filter((c) => c.vertical === "Solar").length})`,
+          },
+          {
+            id: "RO & Water",
+            label: `2. RO (${customers.filter((c) => c.vertical === "RO & Water").length})`,
+          },
+          {
+            id: "Hybrid electric",
+            label: `3. Hybrid electric (${
+              customers.filter(
+                (c) => c.vertical === "Hybrid electric" || c.vertical === "Electrical"
+              ).length
+            })`,
+          },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setVerticalFilter(tab.id as CrmVertical | "all")}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              verticalFilter === tab.id
+                ? "bg-[#0c2340] text-white shadow-sm"
+                : "text-gray-600 hover:bg-slate-100"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Filter & Action Bar */}
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row gap-3 flex-1 flex-wrap">
@@ -173,8 +273,24 @@ export default function RegisteredCustomersManager({
             <option value="all">All Verticals</option>
             <option value="Solar">Solar</option>
             <option value="RO & Water">RO &amp; Water</option>
+            <option value="Hybrid electric">Hybrid electric</option>
             <option value="Electrical">Electrical</option>
             <option value="AMC / Service">AMC / Service</option>
+          </select>
+
+          <select
+            value={workStatusFilter}
+            onChange={(e) =>
+              setWorkStatusFilter(e.target.value as WorkStatus | "all")
+            }
+            className="px-3 py-2.5 text-xs font-bold bg-slate-50 border border-gray-200 rounded-xl text-gray-700"
+          >
+            <option value="all">All Work Status</option>
+            {WORK_STATUSES.map((ws) => (
+              <option key={ws} value={ws}>
+                {ws}
+              </option>
+            ))}
           </select>
 
           <select
@@ -201,11 +317,19 @@ export default function RegisteredCustomersManager({
           </button>
 
           <button
+            onClick={() => downloadClientsPdfReport(filtered)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0c2340] text-white text-xs font-bold cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export PDF</span>
+          </button>
+
+          <button
             onClick={openCreateModal}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F47721] to-[#e06616] text-white text-xs sm:text-sm font-black shadow-md cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Register Customer</span>
+            <span>Add Client</span>
           </button>
         </div>
       </div>
@@ -216,10 +340,11 @@ export default function RegisteredCustomersManager({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-gray-200 text-[11px] font-black text-gray-500 uppercase tracking-wider">
-                <th className="py-3.5 px-4">Customer ID &amp; Name</th>
+                <th className="py-3.5 px-4">Client ID &amp; Name</th>
                 <th className="py-3.5 px-4">Contact &amp; Address</th>
-                <th className="py-3.5 px-4">Registered Product / Ref</th>
+                <th className="py-3.5 px-4">Project / Latest Note</th>
                 <th className="py-3.5 px-4">Amount</th>
+                <th className="py-3.5 px-4">Work Status</th>
                 <th className="py-3.5 px-4">AMC / Warranty</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
@@ -264,10 +389,42 @@ export default function RegisteredCustomersManager({
                       <FileText className="w-3 h-3" />
                       <span>{cust.quotationRef}</span>
                     </div>
+                    {cust.noteLogs && cust.noteLogs.length > 0 ? (
+                      <div className="text-[11px] text-gray-500 mt-1 max-w-xs">
+                        <span className="line-clamp-1">{cust.noteLogs[0].text}</span>
+                        <span className="text-[10px] text-[#005ea6] font-bold">
+                          {formatNoteTimestamp(cust.noteLogs[0].createdAt)}
+                        </span>
+                      </div>
+                    ) : (
+                      cust.notes && (
+                        <div className="text-[11px] text-gray-400 line-clamp-1 max-w-xs mt-1">
+                          {cust.notes}
+                        </div>
+                      )
+                    )}
                   </td>
 
                   <td className="py-3.5 px-4 font-black text-[#0c2340]">
                     ₹{cust.totalAmount.toLocaleString("en-IN")}
+                  </td>
+
+                  <td className="py-3.5 px-4">
+                    <select
+                      value={cust.workStatus || "Work Started"}
+                      onChange={(e) =>
+                        handleWorkStatusChange(cust.id, e.target.value as WorkStatus)
+                      }
+                      className={`text-xs font-black px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none ${
+                        WORK_STATUS_COLORS[cust.workStatus || "Work Started"]
+                      }`}
+                    >
+                      {WORK_STATUSES.map((ws) => (
+                        <option key={ws} value={ws}>
+                          {ws}
+                        </option>
+                      ))}
+                    </select>
                   </td>
 
                   <td className="py-3.5 px-4">
@@ -299,25 +456,22 @@ export default function RegisteredCustomersManager({
                       </button>
                       <a
                         href={`tel:+91${cust.phone.replace(/\D/g, "")}`}
-                        className="p-2 rounded-lg bg-blue-50 text-[#005ea6] hover:bg-blue-100"
-                        title="Call Customer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#005ea6] hover:bg-blue-100 text-xs font-bold"
+                        title="Call Client"
                       >
                         <Phone className="w-3.5 h-3.5" />
+                        <span>Call</span>
                       </a>
-                      <a
-                        href={`https://wa.me/91${cust.phone.replace(
-                          /\D/g,
-                          ""
-                        )}?text=${encodeURIComponent(
-                          `Namaste ${cust.name}, greetings from MK Jantabazar Equipment Pvt. Ltd. (Prigo Energy) regarding your ${cust.registeredProduct} (${cust.customerId}).`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                        title="WhatsApp Customer"
+                      <button
+                        onClick={() => setNotesCustomerId(cust.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold cursor-pointer"
+                        title="Add / View Client Notes"
                       >
-                        <Share2 className="w-3.5 h-3.5" />
-                      </a>
+                        <StickyNote className="w-3.5 h-3.5" />
+                        <span>
+                          Notes ({cust.noteLogs?.length || (cust.notes?.trim() ? 1 : 0)})
+                        </span>
+                      </button>
                       <button
                         onClick={() => openEditModal(cust)}
                         className="p-2 rounded-lg bg-blue-50 text-[#005ea6] hover:bg-blue-100 cursor-pointer"
@@ -620,6 +774,24 @@ export default function RegisteredCustomersManager({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">
+                    Work Status
+                  </label>
+                  <select
+                    value={form.workStatus || "Work Started"}
+                    onChange={(e) =>
+                      setForm({ ...form, workStatus: e.target.value as WorkStatus })
+                    }
+                    className="w-full text-xs sm:text-sm font-bold bg-slate-50 border border-gray-200 rounded-xl p-2.5"
+                  >
+                    {WORK_STATUSES.map((ws) => (
+                      <option key={ws} value={ws}>
+                        {ws}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">
                     Warranty Expiry
                   </label>
                   <input
@@ -665,6 +837,23 @@ export default function RegisteredCustomersManager({
           </div>
         </div>
       )}
+
+      <NotesTimelineModal
+        isOpen={Boolean(activeNotesCustomer)}
+        title={activeNotesCustomer?.name || ""}
+        subtitle={
+          activeNotesCustomer
+            ? `${activeNotesCustomer.customerId} • ${activeNotesCustomer.phone} • ${activeNotesCustomer.registeredProduct}`
+            : ""
+        }
+        noteLogs={activeNotesCustomer?.noteLogs}
+        legacyNotes={activeNotesCustomer?.notes}
+        legacyDate={activeNotesCustomer?.registrationDate}
+        onAddNote={(entry) => {
+          if (activeNotesCustomer) handleAddNote(activeNotesCustomer.id, entry);
+        }}
+        onClose={() => setNotesCustomerId(null)}
+      />
     </div>
   );
 }

@@ -5,7 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { addCrmLead, registerCustomerFromFrontend } from "@/lib/adminStore";
+import {
+  addCrmLead,
+  registerCustomerFromFrontend,
+  getSolarCategories,
+  getSolarProducts,
+  DEFAULT_SOLAR_CATEGORIES,
+  DEFAULT_SOLAR_PRODUCTS,
+  SolarCategoryItem,
+  SolarProductItem,
+} from "@/lib/adminStore";
 import {
   addToQuotationBag,
   openCombinedQuotationDrawer,
@@ -38,9 +47,32 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-type ProjectType = "ongrid" | "offgrid" | "hybrid" | "chakki";
+type ProjectType = string;
 
 export default function SolarPackagesPricing() {
+  const [solarCategories, setSolarCategories] = useState<SolarCategoryItem[]>(
+    DEFAULT_SOLAR_CATEGORIES
+  );
+  const [solarProducts, setSolarProducts] = useState<SolarProductItem[]>(
+    DEFAULT_SOLAR_PRODUCTS
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      const cats = getSolarCategories().filter((c) => c.isActive);
+      const prods = getSolarProducts().filter((p) => p.isActive);
+      if (cats.length) setSolarCategories(cats);
+      if (prods.length) setSolarProducts(prods);
+    };
+    sync();
+    window.addEventListener("prigo-store-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("prigo-store-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const [activeType, setActiveType] = useState<ProjectType>("ongrid");
 
   // Quotation Customizer States
@@ -200,170 +232,61 @@ export default function SolarPackagesPricing() {
     },
   ];
 
-  // Quotation Pricing Lookup Logic
+  const typeProducts = solarProducts.filter((p) => p.systemType === qType);
+  const selectedProduct =
+    typeProducts.find((p) => p.capacityKey === qCapacity) ||
+    typeProducts[0] ||
+    solarProducts[0];
+  const activeBrands = selectedProduct?.brandPrices?.length
+    ? selectedProduct.brandPrices
+    : certifiedBrands.map((b) => ({ brandId: b.id, brandName: b.name, price: 0 }));
+
+  // Dynamic Quotation Pricing Lookup Logic from adminStore
   const getQuoteDetails = () => {
-    let title = "";
-    let gross = 0;
-    let subsidy = 0;
-    let units = "";
-    let monthlySavings = "";
-    let panelWatts = "550W Mono PERC DCR Grade";
-    let panelCount = "6 Panels (3,300W Peak)";
-    let battery = "None (Direct Net-Metered Grid Connected)";
-    let inverter = "3 kW High Efficiency Grid-Tie Inverter (GTI)";
-    let structure = "Elevated Hot-Dip GI Structure (Purlin, Rafter, 150 km/h Wind Rated)";
-
-    if (qType === "ongrid") {
-      subsidy = 108000;
-      if (qCapacity === "3kw") {
-        title = "3 kW On-Grid Rooftop Solar Project (PM Surya Ghar Approved)";
-        units = "12 to 15 Units / Day (~400 Units / Month)";
-        monthlySavings = "Rs. 2,800 to Rs. 3,500 / Month (~Rs. 40,000 / Year)";
-        panelCount = "6 Panels (3,300W Peak)";
-        inverter = "3 kW High Efficiency Single-Phase Grid-Tie Inverter (GTI)";
-        if (qBrand === "amric") gross = 160000;
-        else if (qBrand === "utl") gross = 170000;
-        else if (qBrand === "luminous") gross = 175000;
-        else gross = 185000; // tata, waaree, adani
-      } else {
-        // 5kw
-        title = "5 kW On-Grid Rooftop Solar Project (PM Surya Ghar Approved)";
-        units = "20 to 25 Units / Day (~700 Units / Month)";
-        monthlySavings = "Rs. 5,000 to Rs. 6,500 / Month (~Rs. 70,000 / Year)";
-        panelCount = "10 Panels (5,500W Peak)";
-        inverter = "5 kW Three-Phase / Single-Phase Grid-Tie Inverter (GTI)";
-        if (qBrand === "amric") gross = 270000;
-        else if (qBrand === "utl") gross = 280000;
-        else if (qBrand === "luminous") gross = 300000;
-        else gross = 310000; // tata, waaree, adani
-      }
-    } else if (qType === "offgrid") {
-      subsidy = 0;
-      panelWatts = "550W Mono PERC Panels";
-      inverter = "Pure Sine Wave Off-Grid Solar PCU with Dual MPPT";
-      if (qCapacity === "3kw") {
-        title = "3 kW Off-Grid Solar System with Battery Backup";
-        units = "12 to 15 Units / Day + 24x7 Power Backup";
-        monthlySavings = "Zero Power Outages / Diesel Cut";
-        panelCount = "6 Panels (3,300W Peak)";
-        battery = "4x 150Ah C10 Tall Tubular Solar Batteries (48V Bank)";
-        if (qBrand === "amric") gross = 150000;
-        else if (qBrand === "utl") gross = 160000;
-        else if (qBrand === "luminous") gross = 170000;
-        else gross = 185000; // tata, waaree, adani
-      } else if (qCapacity === "5kw") {
-        title = "5 kW Off-Grid Solar System with Heavy Battery Bank";
-        units = "20 to 25 Units / Day + High-Capacity Backup";
-        monthlySavings = "100% Complete Grid Independence";
-        panelCount = "10 Panels (5,500W Peak)";
-        battery = "8x 150Ah C10 Tall Tubular Solar Batteries (96V Bank)";
-        if (qBrand === "amric") gross = 235000;
-        else if (qBrand === "utl") gross = 250000;
-        else if (qBrand === "luminous") gross = 270000;
-        else gross = 280000; // tata, waaree, adani
-      } else {
-        // 10kw
-        title = "10 kW Industrial Commercial Off-Grid Solar Bank";
-        units = "40 to 50 Units / Day";
-        monthlySavings = "Heavy Institutional Load Operation";
-        panelCount = "18 Panels (9,900W Peak)";
-        battery = "16x 150Ah Heavy Duty Tubular / Lithium Energy Bank";
-        gross = 520000;
-      }
-    } else if (qType === "hybrid") {
-      subsidy = 0;
-      inverter = "Smart Multi-Mode Hybrid Solar Inverter (Export + Battery Storage)";
-      if (qCapacity === "3kw") {
-        title = "3 kW Smart Hybrid Solar System (Grid + Battery)";
-        units = "12 to 15 Units / Day + Grid Power Export";
-        monthlySavings = "Rs. 2,800/mo + Uninterrupted Power";
-        panelCount = "6 Panels (3,300W Peak)";
-        battery = "4x 150Ah C10 Solar Batteries / Lithium Bank";
-        if (qBrand === "amric") gross = 205000;
-        else if (qBrand === "utl") gross = 220000;
-        else if (qBrand === "luminous") gross = 240000;
-        else gross = 260000;
-      } else {
-        // 5kw
-        title = "5 kW High-Capacity Hybrid Solar System";
-        units = "20 to 25 Units / Day + Dual Backup";
-        monthlySavings = "Rs. 5,500/mo + Heavy Villa Loads";
-        panelCount = "10 Panels (5,500W Peak)";
-        battery = "8x 150Ah C10 Solar Batteries / Lithium Bank";
-        if (qBrand === "amric") gross = 295000;
-        else if (qBrand === "utl") gross = 320000;
-        else if (qBrand === "luminous") gross = 328000;
-        else gross = 350000;
-      }
-    } else {
-      // chakki (Atta Chakki Solar)
-      subsidy = 0;
-      inverter = "Nextbrio / Heavy-Duty VFD Drive (Direct Solar to Three-Phase Motor)";
-      battery = "Direct Solar Drive via VFD (No Batteries Required)";
-      structure = "Heavy-Duty Ground Mount / Elevated GI Structure";
-      if (qCapacity === "7.5kw") {
-        title = "7.5 kW Solar Atta Chakki & Commercial Motor System";
-        units = "Runs 5 HP to 7.5 HP Heavy Motor Smoothly";
-        monthlySavings = "Rs. 12,000 to Rs. 18,000 / Month Diesel & Power Savings";
-        panelCount = "14 Panels (7,700W Peak)";
-        if (qBrand === "amric") gross = 235000;
-        else if (qBrand === "utl") gross = 250000;
-        else gross = 270000;
-      } else if (qCapacity === "10kw") {
-        title = "10 kW Commercial Solar Atta Chakki Plant";
-        units = "Runs 10 HP Commercial Flour Mill Smoothly";
-        monthlySavings = "Rs. 20,000 to Rs. 30,000 / Month Commercial Savings";
-        panelCount = "18 Panels (9,900W Peak)";
-        if (qBrand === "amric") gross = 340000;
-        else if (qBrand === "utl") gross = 360000;
-        else gross = 375000;
-      } else {
-        // 15kw
-        title = "15 kW Industrial Solar Atta Chakki & Expeller Line";
-        units = "Runs 15 HP Heavy Mill + Mustard Oil Expeller Line";
-        monthlySavings = "Total Agro-Industry Power Independence";
-        panelCount = "28 Panels (15,400W Peak)";
-        if (qBrand === "amric") gross = 475000;
-        else if (qBrand === "utl") gross = 500000;
-        else gross = 520000;
-      }
+    if (!selectedProduct) {
+      return {
+        title: "Solar Project",
+        gross: 0,
+        subsidy: 0,
+        net: 0,
+        units: "",
+        monthlySavings: "",
+        panelWatts: "550W Mono PERC DCR Grade",
+        panelCount: "",
+        battery: "",
+        inverter: "",
+        structure: "",
+      };
     }
+    const brandMatch =
+      selectedProduct.brandPrices.find((b) => b.brandId === qBrand) ||
+      selectedProduct.brandPrices[0];
+    const gross = brandMatch?.price ?? 0;
+    const subsidy = selectedProduct.subsidy || 0;
+    const net = Math.max(0, gross - subsidy);
 
-    const net = gross - subsidy;
     return {
-      title,
+      title: selectedProduct.title,
       gross,
       subsidy,
       net,
-      units,
-      monthlySavings,
-      panelWatts,
-      panelCount,
-      battery,
-      inverter,
-      structure,
+      units: selectedProduct.unitsPerDay,
+      monthlySavings: selectedProduct.monthlySavings,
+      panelWatts: selectedProduct.panelWatts,
+      panelCount: selectedProduct.panelCount,
+      battery: selectedProduct.batterySpec,
+      inverter: selectedProduct.inverterSpec,
+      structure: selectedProduct.structureSpec,
     };
   };
 
   const quote = getQuoteDetails();
 
   const getBrandDisplayName = (id: string) => {
-    switch (id) {
-      case "amric":
-        return "Amric Solar";
-      case "utl":
-        return "UTL / Fujiyama";
-      case "luminous":
-        return "Luminous Solar";
-      case "tata":
-        return "TATA Power Solar";
-      case "waaree":
-        return "Waaree Energies";
-      case "adani":
-        return "Adani Solar";
-      default:
-        return "Tier-1 Solar Brand";
-    }
+    const found = activeBrands.find((b) => b.brandId === id);
+    if (found) return found.brandName;
+    const fallback = certifiedBrands.find((b) => b.id === id);
+    return fallback?.name || "Tier-1 Solar Brand";
   };
 
   // Helper to load image as base64 for PDF
@@ -975,46 +898,29 @@ export default function SolarPackagesPricing() {
                 1. Select System Type
               </span>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
-                {[
-                  {
-                    id: "ongrid",
-                    label: "On-Grid Rooftop",
-                    desc: "Zero Bill Target",
-                    icon: Zap,
-                    badge: "Subsidy: ₹1,08,000",
-                  },
-                  {
-                    id: "offgrid",
-                    label: "Off-Grid Battery",
-                    desc: "24x7 Power Backup",
-                    icon: BatteryCharging,
-                    badge: "150Ah Battery",
-                  },
-                  {
-                    id: "hybrid",
-                    label: "Hybrid Solar",
-                    desc: "Grid + Battery",
-                    icon: Cpu,
-                    badge: "Smart Inverter",
-                  },
-                  {
-                    id: "chakki",
-                    label: "Solar Atta Chakki",
-                    desc: "Heavy Motor VFD",
-                    icon: Wheat,
-                    badge: "Zero Diesel",
-                  },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const isSelected = qType === item.id;
+                {solarCategories.map((cat) => {
+                  const getCatIcon = (id: string) => {
+                    if (id === "ongrid") return Zap;
+                    if (id === "offgrid") return BatteryCharging;
+                    if (id === "hybrid") return Cpu;
+                    if (id === "chakki") return Wheat;
+                    return Sun;
+                  };
+                  const Icon = getCatIcon(cat.id);
+                  const isSelected = qType === cat.id;
                   return (
                     <button
-                      key={item.id}
+                      key={cat.id}
                       onClick={() => {
-                        const val = item.id as ProjectType;
+                        const val = cat.id;
                         setQType(val);
-                        if (val === "chakki") setQCapacity("7.5kw");
-                        else setQCapacity("3kw");
+                        const firstProd = solarProducts.find((p) => p.systemType === val);
+                        if (firstProd) {
+                          setQCapacity(firstProd.capacityKey);
+                          if (firstProd.brandPrices[0]) {
+                            setQBrand(firstProd.brandPrices[0].brandId);
+                          }
+                        }
                       }}
                       className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${isSelected
                         ? "bg-blue-50/90 border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30"
@@ -1028,19 +934,21 @@ export default function SolarPackagesPricing() {
                         >
                           <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </div>
-                        <span
-                          className={`hidden sm:inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ${isSelected ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-600"
-                            }`}
-                        >
-                          {item.badge}
-                        </span>
+                        {cat.badge && (
+                          <span
+                            className={`hidden sm:inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ${isSelected ? "bg-orange-500 text-white" : "bg-gray-100 text-gray-600"
+                              }`}
+                          >
+                            {cat.badge}
+                          </span>
+                        )}
                       </div>
                       <div>
                         <div className="font-black text-xs sm:text-sm text-[#0c2340] leading-tight">
-                          {item.label}
+                          {cat.name}
                         </div>
                         <div className="hidden sm:block text-[11px] text-gray-500 font-medium mt-0.5">
-                          {item.desc}
+                          {cat.subtitle}
                         </div>
                       </div>
                     </button>
@@ -1055,59 +963,37 @@ export default function SolarPackagesPricing() {
                 2. Select System Size
               </span>
               <div className="flex flex-wrap gap-1.5 sm:gap-2.5">
-                {qType === "chakki" ? (
-                  <>
-                    {[
-                      { id: "7.5kw", label: "7.5 kW", sub: "Runs 5-7.5 HP Motor" },
-                      { id: "10kw", label: "10 kW", sub: "Runs 10 HP Flour Mill" },
-                      { id: "15kw", label: "15 kW", sub: "15 HP Mill + Expeller" },
-                    ].map((cap) => (
-                      <button
-                        key={cap.id}
-                        onClick={() => setQCapacity(cap.id)}
-                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${qCapacity === cap.id
-                          ? "bg-[#0c2340] text-white border-[#0c2340] shadow-sm"
-                          : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                {typeProducts.map((prod) => {
+                  const isCapSelected = selectedProduct?.id === prod.id;
+                  return (
+                    <button
+                      key={prod.id}
+                      onClick={() => {
+                        setQCapacity(prod.capacityKey);
+                        if (
+                          prod.brandPrices.length &&
+                          !prod.brandPrices.some((b) => b.brandId === qBrand)
+                        ) {
+                          setQBrand(prod.brandPrices[0].brandId);
+                        }
+                      }}
+                      className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${isCapSelected
+                        ? "bg-[#005ea6] text-white border-[#005ea6] shadow-sm"
+                        : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                        }`}
+                    >
+                      <span className="block font-black text-xs sm:text-sm">
+                        {prod.capacity} System
+                      </span>
+                      <span
+                        className={`hidden sm:block text-[10.5px] ${isCapSelected ? "text-blue-100" : "text-gray-500"
                           }`}
                       >
-                        <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
-                        <span
-                          className={`hidden sm:block text-[10.5px] ${qCapacity === cap.id ? "text-blue-200" : "text-gray-500"
-                            }`}
-                        >
-                          {cap.sub}
-                        </span>
-                      </button>
-                    ))}
-                  </>
-                ) : (
-                  <>
-                    {[
-                      { id: "3kw", label: "3 kW System", sub: "12–15 Units/Day • 2-3 BHK • Most Popular" },
-                      { id: "5kw", label: "5 kW System", sub: "20–25 Units/Day • Large Homes & 2-3 ACs" },
-                      ...(qType === "offgrid"
-                        ? [{ id: "10kw", label: "10 kW Commercial", sub: "40–50 Units/Day • Heavy Battery Bank" }]
-                        : []),
-                    ].map((cap) => (
-                      <button
-                        key={cap.id}
-                        onClick={() => setQCapacity(cap.id)}
-                        className={`px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border text-left transition-all cursor-pointer font-bold text-xs ${qCapacity === cap.id
-                          ? "bg-[#005ea6] text-white border-[#005ea6] shadow-sm"
-                          : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
-                          }`}
-                      >
-                        <span className="block font-black text-xs sm:text-sm">{cap.label}</span>
-                        <span
-                          className={`hidden sm:block text-[10.5px] ${qCapacity === cap.id ? "text-blue-100" : "text-gray-500"
-                            }`}
-                        >
-                          {cap.sub}
-                        </span>
-                      </button>
-                    ))}
-                  </>
-                )}
+                        {prod.capacitySubtitle || prod.unitsPerDay}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -1117,23 +1003,23 @@ export default function SolarPackagesPricing() {
                 3. Select Certified Brand
               </span>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2.5">
-                {certifiedBrands
-                  .filter((b) => (qType === "chakki" ? ["amric", "utl", "luminous"].includes(b.id) : true))
-                  .map((b) => {
-                    const isSelected = qBrand === b.id;
-                    return (
-                      <button
-                        key={b.id}
-                        onClick={() => setQBrand(b.id)}
-                        className={`p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${isSelected
-                          ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
-                          : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
-                          }`}
-                      >
-                        <div className="text-xs sm:text-base leading-tight truncate">{b.name}</div>
-                      </button>
-                    );
-                  })}
+                {activeBrands.map((b) => {
+                  const isSelected = qBrand === b.brandId || (activeBrands[0]?.brandId === b.brandId && !activeBrands.some((ab) => ab.brandId === qBrand));
+                  return (
+                    <button
+                      key={b.brandId}
+                      onClick={() => setQBrand(b.brandId)}
+                      className={`p-2 sm:p-3.5 rounded-xl sm:rounded-2xl border text-center transition-all cursor-pointer ${isSelected
+                        ? "bg-blue-50 text-[#005ea6] border-[#005ea6] shadow-sm ring-1 sm:ring-2 ring-[#005ea6]/30 font-black"
+                        : "bg-white text-gray-800 border-gray-200 hover:border-gray-300 font-bold"
+                        }`}
+                    >
+                      <div className="text-xs sm:text-base leading-tight truncate">
+                        {b.brandName}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

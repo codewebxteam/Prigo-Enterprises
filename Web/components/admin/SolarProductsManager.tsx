@@ -23,21 +23,21 @@ import {
   SolarProductItem,
   SolarSystemType,
   SolarBrandPrice,
+  SolarCategoryItem,
+  SolarShowcaseProduct,
 } from "@/lib/adminStore";
 
 interface SolarProductsManagerProps {
   products: SolarProductItem[];
   onSave: (updated: SolarProductItem[]) => void;
   onReset: () => void;
+  categories: SolarCategoryItem[];
+  onSaveCategories: (updated: SolarCategoryItem[]) => void;
+  onResetCategories: () => void;
+  showcaseProducts: SolarShowcaseProduct[];
+  onSaveShowcase: (updated: SolarShowcaseProduct[]) => void;
+  onResetShowcase: () => void;
 }
-
-const SYSTEM_TYPE_LABELS: Record<SolarSystemType, string> = {
-  ongrid: "On-Grid Rooftop",
-  offgrid: "Off-Grid Battery",
-  hybrid: "Hybrid (Grid + Battery)",
-  chakki: "Solar Atta Chakki",
-  hardware: "Solar Hardware / Component",
-};
 
 const emptyProduct = (): SolarProductItem => ({
   id: `sol-custom-${Date.now().toString().slice(-6)}`,
@@ -70,13 +70,85 @@ export default function SolarProductsManager({
   products,
   onSave,
   onReset,
+  categories,
+  onSaveCategories,
+  onResetCategories,
+  showcaseProducts,
+  onSaveShowcase,
+  onResetShowcase,
 }: SolarProductsManagerProps) {
+  const [subTab, setSubTab] = useState<"packages" | "categories" | "hardware">("packages");
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<SolarSystemType | "all">("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<SolarProductItem>(emptyProduct());
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+
+  // Category editor state
+  const [catForm, setCatForm] = useState<SolarCategoryItem>({
+    id: "",
+    name: "",
+    badge: "",
+    subtitle: "",
+    isActive: true,
+  });
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+
+  // Hardware showcase editor state
+  const [hwModalOpen, setHwModalOpen] = useState(false);
+  const [editingHwId, setEditingHwId] = useState<string | null>(null);
+  const [hwForm, setHwForm] = useState<SolarShowcaseProduct>({
+    id: "",
+    name: "",
+    category: "panels",
+    categoryLabel: "Solar Panels",
+    price: 0,
+    originalPrice: 0,
+    discount: "15% OFF",
+    rating: 4.8,
+    reviewsCount: 50,
+    image: "/images/prod-solar-panel.jpg",
+    tag: "",
+    specs: [""],
+    isActive: true,
+  });
+
+  const getCategoryName = (typeId: string) =>
+    categories.find((c) => c.id === typeId)?.name || typeId;
+
+  const handleSaveCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!catForm.name.trim()) return;
+    const id =
+      editingCatId ||
+      catForm.id.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "") ||
+      `cat-${Date.now().toString().slice(-5)}`;
+    const nextItem: SolarCategoryItem = { ...catForm, id };
+    if (editingCatId) {
+      onSaveCategories(categories.map((c) => (c.id === editingCatId ? nextItem : c)));
+    } else {
+      onSaveCategories([...categories, nextItem]);
+    }
+    setEditingCatId(null);
+    setCatForm({ id: "", name: "", badge: "", subtitle: "", isActive: true });
+  };
+
+  const handleSaveHw = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedSpecs = hwForm.specs.map((s) => s.trim()).filter(Boolean);
+    const payload: SolarShowcaseProduct = {
+      ...hwForm,
+      id: editingHwId || `sol-show-${Date.now().toString().slice(-6)}`,
+      specs: cleanedSpecs,
+    };
+    if (editingHwId) {
+      onSaveShowcase(showcaseProducts.map((p) => (p.id === editingHwId ? payload : p)));
+    } else {
+      onSaveShowcase([payload, ...showcaseProducts]);
+    }
+    setHwModalOpen(false);
+  };
 
   const filtered = products.filter((p) => {
     const matchesType = filterType === "all" || p.systemType === filterType;
@@ -256,6 +328,297 @@ export default function SolarProductsManager({
 
   return (
     <div className="space-y-6">
+      {/* Sub-navigation Pills */}
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-xs">
+        <button
+          onClick={() => setSubTab("packages")}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+            subTab === "packages"
+              ? "bg-[#0c2340] text-white shadow-sm"
+              : "text-gray-600 hover:bg-slate-100"
+          }`}
+        >
+          Quotation Packages ({products.length})
+        </button>
+        <button
+          onClick={() => setSubTab("categories")}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+            subTab === "categories"
+              ? "bg-[#0c2340] text-white shadow-sm"
+              : "text-gray-600 hover:bg-slate-100"
+          }`}
+        >
+          System Categories ({categories.length})
+        </button>
+        <button
+          onClick={() => setSubTab("hardware")}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+            subTab === "hardware"
+              ? "bg-[#0c2340] text-white shadow-sm"
+              : "text-gray-600 hover:bg-slate-100"
+          }`}
+        >
+          Hardware Listings ({showcaseProducts.length})
+        </button>
+      </div>
+
+      {subTab === "categories" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <form
+            onSubmit={handleSaveCategory}
+            className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs space-y-3 h-fit"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-[#0c2340]">
+                {editingCatId ? "Edit Solar Category" : "Create Solar Category"}
+              </h3>
+              {editingCatId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingCatId(null);
+                    setCatForm({ id: "", name: "", badge: "", subtitle: "", isActive: true });
+                  }}
+                  className="text-xs font-bold text-gray-500 hover:text-gray-800 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                Category Name *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. On-Grid Rooftop"
+                value={catForm.name}
+                onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
+                className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#005ea6]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                Top Badge (e.g. Subsidy: ₹1,08,000)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Subsidy: ₹1,08,000"
+                value={catForm.badge}
+                onChange={(e) => setCatForm({ ...catForm, badge: e.target.value })}
+                className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#005ea6]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                Subtitle (e.g. Zero Bill Target)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Zero Bill Target"
+                value={catForm.subtitle}
+                onChange={(e) => setCatForm({ ...catForm, subtitle: e.target.value })}
+                className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#005ea6]"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F47721] to-[#e06616] text-white text-xs font-black cursor-pointer"
+            >
+              {editingCatId ? "Update Category" : "Add Category"}
+            </button>
+          </form>
+
+          <div className="lg:col-span-2 bg-white rounded-2xl p-5 border border-gray-200 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-[#0c2340]">
+                Active Solar System Types ({categories.length})
+              </h3>
+              <button
+                onClick={onResetCategories}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset Defaults</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {categories.map((cat) => (
+                <div
+                  key={cat.id}
+                  className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
+                    cat.isActive ? "border-gray-200 bg-slate-50/60" : "border-red-200 bg-red-50/30 opacity-75"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">
+                        {cat.badge || "Category"}
+                      </span>
+                      <button
+                        onClick={() =>
+                          onSaveCategories(
+                            categories.map((c) =>
+                              c.id === cat.id ? { ...c, isActive: !c.isActive } : c
+                            )
+                          )
+                        }
+                        className={`text-[10px] font-black px-2 py-0.5 rounded-full cursor-pointer ${
+                          cat.isActive ? "bg-emerald-500 text-white" : "bg-red-500 text-white"
+                        }`}
+                      >
+                        {cat.isActive ? "Active" : "Hidden"}
+                      </button>
+                    </div>
+                    <h4 className="text-sm font-black text-[#0c2340]">{cat.name}</h4>
+                    <p className="text-xs text-gray-500">{cat.subtitle}</p>
+                  </div>
+                  <div className="flex items-center gap-2 pt-2 border-t border-gray-200/70">
+                    <button
+                      onClick={() => {
+                        setEditingCatId(cat.id);
+                        setCatForm(cat);
+                      }}
+                      className="flex-1 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-bold text-[#005ea6] hover:bg-blue-50 cursor-pointer"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() =>
+                        onSaveCategories(categories.filter((c) => c.id !== cat.id))
+                      }
+                      className="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {subTab === "hardware" && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-black text-[#0c2340]">
+                Solar Hardware &amp; Component Listings
+              </h3>
+              <p className="text-xs text-gray-500">
+                Appears in the Solar Products Showcase section on /solar
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onResetShowcase}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Defaults</span>
+              </button>
+              <button
+                onClick={() => {
+                  setEditingHwId(null);
+                  setHwForm({
+                    id: "",
+                    name: "",
+                    category: "panels",
+                    categoryLabel: "Solar Panels",
+                    price: 0,
+                    originalPrice: 0,
+                    discount: "15% OFF",
+                    rating: 4.8,
+                    reviewsCount: 50,
+                    image: "/images/prod-solar-panel.jpg",
+                    tag: "",
+                    specs: [""],
+                    isActive: true,
+                  });
+                  setHwModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#F47721] to-[#e06616] text-white text-xs font-black cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Hardware Product</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {showcaseProducts.map((hw) => (
+              <div
+                key={hw.id}
+                className={`bg-white rounded-2xl border p-4 flex flex-col justify-between gap-3 ${
+                  hw.isActive ? "border-gray-200" : "border-red-200 opacity-70"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-blue-50 text-[#005ea6]">
+                      {hw.categoryLabel}
+                    </span>
+                    <button
+                      onClick={() =>
+                        onSaveShowcase(
+                          showcaseProducts.map((p) =>
+                            p.id === hw.id ? { ...p, isActive: !p.isActive } : p
+                          )
+                        )
+                      }
+                      className={`text-[10px] font-black px-2 py-0.5 rounded-full cursor-pointer ${
+                        hw.isActive ? "bg-emerald-500 text-white" : "bg-red-500 text-white"
+                      }`}
+                    >
+                      {hw.isActive ? "Active" : "Hidden"}
+                    </button>
+                  </div>
+                  <h4 className="text-sm font-black text-[#0c2340] mb-1">{hw.name}</h4>
+                  <div className="flex items-baseline gap-2 mb-2">
+                    <span className="text-base font-black text-emerald-700">
+                      ₹{hw.price.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-xs text-gray-400 line-through">
+                      ₹{hw.originalPrice.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-[10px] font-bold text-orange-600">{hw.discount}</span>
+                  </div>
+                  <ul className="text-[11px] text-gray-600 space-y-0.5">
+                    {hw.specs.slice(0, 3).map((s, i) => (
+                      <li key={i}>• {s}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                  <button
+                    onClick={() => {
+                      setEditingHwId(hw.id);
+                      setHwForm({ ...hw, specs: hw.specs.length ? [...hw.specs] : [""] });
+                      setHwModalOpen(true);
+                    }}
+                    className="flex-1 py-1.5 rounded-xl bg-blue-50 text-[#005ea6] text-xs font-bold cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() =>
+                      onSaveShowcase(showcaseProducts.filter((p) => p.id !== hw.id))
+                    }
+                    className="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {subTab === "packages" && (
+        <>
       {/* Top Action Bar */}
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row gap-3 flex-1">
@@ -278,11 +641,11 @@ export default function SolarProductsManager({
             className="px-3.5 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:border-[#005ea6]"
           >
             <option value="all">All Solar Categories ({products.length})</option>
-            <option value="ongrid">On-Grid Rooftop</option>
-            <option value="offgrid">Off-Grid Battery</option>
-            <option value="hybrid">Hybrid Solar</option>
-            <option value="chakki">Solar Atta Chakki</option>
-            <option value="hardware">Solar Hardware</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -358,7 +721,7 @@ export default function SolarProductsManager({
                     <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[10px] font-black text-[#0c2340] shadow-xs">
                         {getTypeIcon(item.systemType)}
-                        <span>{SYSTEM_TYPE_LABELS[item.systemType]}</span>
+                        <span>{getCategoryName(item.systemType)}</span>
                       </span>
                       {item.isPopular && (
                         <span className="px-2 py-1 rounded-full bg-amber-400 text-gray-950 text-[10px] font-black uppercase">
@@ -479,6 +842,8 @@ export default function SolarProductsManager({
           })}
         </div>
       )}
+        </>
+      )}
 
       {/* ADD / EDIT SOLAR PRODUCT MODAL */}
       {modalOpen && (
@@ -574,11 +939,11 @@ export default function SolarProductsManager({
                     }
                     className="w-full text-xs sm:text-sm font-bold bg-slate-50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-[#005ea6]"
                   >
-                    <option value="ongrid">On-Grid Rooftop</option>
-                    <option value="offgrid">Off-Grid Battery</option>
-                    <option value="hybrid">Hybrid (Grid + Battery)</option>
-                    <option value="chakki">Solar Atta Chakki</option>
-                    <option value="hardware">Solar Hardware / Component</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -874,6 +1239,161 @@ export default function SolarProductsManager({
                   className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#005ea6] to-[#0c2340] text-white text-xs sm:text-sm font-black shadow-md hover:opacity-95 cursor-pointer"
                 >
                   {editingId ? "Save Changes" : "Publish Solar Product"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* ADD / EDIT HARDWARE SHOWCASE MODAL */}
+      {hwModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200">
+            <div className="sticky top-0 bg-white px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <h3 className="text-lg font-black text-[#0c2340]">
+                {editingHwId ? "Edit Hardware Product" : "Add Hardware Product"}
+              </h3>
+              <button
+                onClick={() => setHwModalOpen(false)}
+                className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveHw} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={hwForm.name}
+                  onChange={(e) => setHwForm({ ...hwForm, name: e.target.value })}
+                  className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Category Key</label>
+                  <select
+                    value={hwForm.category}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const labels: Record<string, string> = {
+                        panels: "Solar Panels",
+                        inverters: "Solar Inverters",
+                        batteries: "Solar Batteries",
+                        accessories: "VFD & Accessories",
+                      };
+                      setHwForm({ ...hwForm, category: val, categoryLabel: labels[val] || val });
+                    }}
+                    className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5 font-bold"
+                  >
+                    <option value="panels">Solar Panels</option>
+                    <option value="inverters">Solar Inverters</option>
+                    <option value="batteries">Solar Batteries</option>
+                    <option value="accessories">VFD &amp; Accessories</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Badge / Tag</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. DCR SUBSIDY"
+                    value={hwForm.tag || ""}
+                    onChange={(e) => setHwForm({ ...hwForm, tag: e.target.value })}
+                    className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Sale Price (₹) *</label>
+                  <input
+                    type="number"
+                    required
+                    value={hwForm.price}
+                    onChange={(e) => setHwForm({ ...hwForm, price: Number(e.target.value) || 0 })}
+                    className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Original MRP (₹)</label>
+                  <input
+                    type="number"
+                    value={hwForm.originalPrice}
+                    onChange={(e) => setHwForm({ ...hwForm, originalPrice: Number(e.target.value) || 0 })}
+                    className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Discount Text</label>
+                  <input
+                    type="text"
+                    value={hwForm.discount}
+                    onChange={(e) => setHwForm({ ...hwForm, discount: e.target.value })}
+                    className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Image URL</label>
+                  <input
+                    type="text"
+                    value={hwForm.image}
+                    onChange={(e) => setHwForm({ ...hwForm, image: e.target.value })}
+                    className="w-full text-xs bg-slate-50 border border-gray-200 rounded-xl p-2.5"
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-gray-700">Specs</label>
+                  <button
+                    type="button"
+                    onClick={() => setHwForm({ ...hwForm, specs: [...hwForm.specs, ""] })}
+                    className="text-xs font-bold text-[#005ea6] cursor-pointer"
+                  >
+                    + Add Spec
+                  </button>
+                </div>
+                <div className="space-y-1.5">
+                  {hwForm.specs.map((sp, i) => (
+                    <div key={i} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={sp}
+                        onChange={(e) => {
+                          const next = [...hwForm.specs];
+                          next[i] = e.target.value;
+                          setHwForm({ ...hwForm, specs: next });
+                        }}
+                        className="flex-1 text-xs bg-slate-50 border border-gray-200 rounded-xl p-2"
+                      />
+                      {hwForm.specs.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHwForm({ ...hwForm, specs: hwForm.specs.filter((_, idx) => idx !== i) })
+                          }
+                          className="p-2 text-red-500 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setHwModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#005ea6] text-white text-xs font-black cursor-pointer"
+                >
+                  {editingHwId ? "Save Hardware" : "Add Hardware"}
                 </button>
               </div>
             </form>

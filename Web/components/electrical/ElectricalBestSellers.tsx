@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,107 +17,59 @@ import {
   addToQuotationBag,
   openCombinedQuotationDrawer,
 } from "@/lib/quotationBagStore";
-
-interface ApplianceProduct {
-  id: number;
-  name: string;
-  category: "all" | "ac" | "refrigerators" | "washing" | "coolers" | "electrical";
-  categoryLabel: string;
-  price: number;
-  originalPrice: number;
-  discount: string;
-  rating: number;
-  reviewsCount: number;
-  image: string;
-  tag?: string;
-  specs: string[];
-}
-
-const products: ApplianceProduct[] = [
-  {
-    id: 1,
-    name: "Premium Inverter Split AC 1.5 Ton (5-Star)",
-    category: "ac",
-    categoryLabel: "AIR CONDITIONERS",
-    price: 34990,
-    originalPrice: 42990,
-    discount: "19% OFF",
-    rating: 4.8,
-    reviewsCount: 164,
-    image: "/images/review-ac.jpg",
-    tag: "5-STAR RATED",
-    specs: ["100% Copper Condenser", "Dual Inverter Compressor", "PM 2.5 Air Filter"],
-  },
-  {
-    id: 2,
-    name: "Double Door Frost-Free Refrigerator 260L",
-    category: "refrigerators",
-    categoryLabel: "REFRIGERATORS",
-    price: 28499,
-    originalPrice: 32999,
-    discount: "14% OFF",
-    rating: 4.7,
-    reviewsCount: 112,
-    image: "/images/card-appliances.jpg",
-    tag: "POPULAR",
-    specs: ["Multi-Air Flow Cooling", "Convertible Zone", "Inverter Linear Tech"],
-  },
-  {
-    id: 3,
-    name: "Front Load Washing Machine — 8kg AI Direct Drive",
-    category: "washing",
-    categoryLabel: "WASHING MACHINES",
-    price: 31990,
-    originalPrice: 37990,
-    discount: "16% OFF",
-    rating: 4.8,
-    reviewsCount: 145,
-    image: "/images/service-appliance.jpg",
-    tag: "AI DIRECT DRIVE",
-    specs: ["Steam Hygiene Wash", "1400 RPM TurboSpin", "Smart Diagnosis"],
-  },
-  {
-    id: 4,
-    name: "Powerful Desert Air Cooler 70L High-Airflow",
-    category: "coolers",
-    categoryLabel: "AIR COOLERS",
-    price: 11499,
-    originalPrice: 14999,
-    discount: "23% OFF",
-    rating: 4.6,
-    reviewsCount: 89,
-    image: "/images/card-appliances.jpg",
-    tag: "HIGH AIRFLOW",
-    specs: ["Honeycomb Cooling Pads", "4-Way Air Deflection", "Inverter Compatible"],
-  },
-];
-
-const filterTabs = [
-  { id: "all", label: "All Products" },
-  { id: "ac", label: "ACs" },
-  { id: "refrigerators", label: "Refrigerators" },
-  { id: "washing", label: "Washing Machines" },
-  { id: "coolers", label: "Coolers" },
-  { id: "electrical", label: "Electrical" },
-];
+import {
+  getElectricalProducts,
+  getElectricalCategories,
+  DEFAULT_ELECTRICAL_PRODUCTS,
+  DEFAULT_ELECTRICAL_CATEGORIES,
+  ElectricalProductItem,
+  ElectricalCategoryItem,
+} from "@/lib/adminStore";
 
 export default function ElectricalBestSellers() {
+  const [products, setProducts] = useState<ElectricalProductItem[]>(
+    DEFAULT_ELECTRICAL_PRODUCTS
+  );
+  const [categories, setCategories] = useState<ElectricalCategoryItem[]>(
+    DEFAULT_ELECTRICAL_CATEGORIES
+  );
   const [activeTab, setActiveTab] = useState<string>("all");
-  const [wishlist, setWishlist] = useState<number[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      const prods = getElectricalProducts().filter((p) => p.isActive);
+      const cats = getElectricalCategories().filter((c) => c.isActive);
+      setProducts(prods);
+      if (cats.length) setCategories(cats);
+    };
+    sync();
+    window.addEventListener("prigo-store-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("prigo-store-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const filterTabs = [
+    { id: "all", label: "All Products" },
+    ...categories.map((c) => ({ id: c.id, label: c.name })),
+  ];
 
   const filtered =
     activeTab === "all"
       ? products
-      : products.filter((p) => p.category === activeTab);
+      : products.filter((p) => p.categoryId === activeTab);
 
-  const toggleWishlist = (id: number) => {
+  const toggleWishlist = (id: string) => {
     setWishlist((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
-  const handleAddToCart = (product: ApplianceProduct) => {
+  const handleAddToCart = (product: ElectricalProductItem) => {
     addToQuotationBag({
       id: `elec-${product.id}`,
       vertical: "Electrical",

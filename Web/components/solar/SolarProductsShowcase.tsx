@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  getSolarShowcaseProducts,
+  DEFAULT_SOLAR_SHOWCASE_PRODUCTS,
+  SolarShowcaseProduct,
+} from "@/lib/adminStore";
 import {
   ShoppingCart,
   Star,
@@ -165,13 +170,30 @@ const categoryTabs = [
 ];
 
 export default function SolarProductsShowcase() {
+  const [products, setProducts] = useState<SolarShowcaseProduct[]>(
+    DEFAULT_SOLAR_SHOWCASE_PRODUCTS
+  );
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    const sync = () => {
+      const items = getSolarShowcaseProducts().filter((p) => p.isActive);
+      setProducts(items);
+    };
+    sync();
+    window.addEventListener("prigo-store-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("prigo-store-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const filteredProducts =
     activeCategory === "all"
-      ? solarProducts
-      : solarProducts.filter((p) => p.category === activeCategory);
+      ? products
+      : products.filter((p) => p.category === activeCategory);
 
   const handleAddToCart = (productName: string) => {
     setToastMessage(`Added "${productName}" to cart!`);

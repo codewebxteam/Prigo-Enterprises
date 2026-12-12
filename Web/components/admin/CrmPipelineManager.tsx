@@ -5,23 +5,28 @@ import {
   Plus,
   Search,
   Phone,
-  Share2,
   Edit3,
   Trash2,
-  UserCheck,
   LayoutGrid,
   List,
   Calendar,
   MapPin,
   X,
   IndianRupee,
+  StickyNote,
 } from "lucide-react";
 import {
   CrmLead,
   CrmStage,
+  CrmSheetStage,
   CrmVertical,
   CrmSource,
+  NoteEntry,
+  createNoteEntry,
+  formatNoteTimestamp,
+  normalizeCrmStage,
 } from "@/lib/adminStore";
+import NotesTimelineModal from "./NotesTimelineModal";
 
 interface CrmPipelineManagerProps {
   leads: CrmLead[];
@@ -29,22 +34,20 @@ interface CrmPipelineManagerProps {
   onConvertToCustomer: (lead: CrmLead) => void;
 }
 
-const STAGES: CrmStage[] = [
-  "New",
-  "Contacted",
-  "Survey Scheduled",
-  "Quotation Sent",
-  "Converted",
-  "Lost",
+const STAGES: CrmSheetStage[] = [
+  "Raw",
+  "Follow up",
+  "Finance / Visit",
+  "Deal Close",
+  "Not Interested",
 ];
 
-const STAGE_COLORS: Record<CrmStage, string> = {
-  New: "bg-sky-50 text-sky-700 border-sky-200",
-  Contacted: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  "Survey Scheduled": "bg-amber-50 text-amber-800 border-amber-200",
-  "Quotation Sent": "bg-purple-50 text-purple-700 border-purple-200",
-  Converted: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Lost: "bg-red-50 text-red-700 border-red-200",
+const STAGE_COLORS: Record<CrmSheetStage, string> = {
+  Raw: "bg-sky-50 text-sky-700 border-sky-200",
+  "Follow up": "bg-indigo-50 text-indigo-700 border-indigo-200",
+  "Finance / Visit": "bg-amber-50 text-amber-800 border-amber-200",
+  "Deal Close": "bg-emerald-50 text-emerald-700 border-emerald-200",
+  "Not Interested": "bg-red-50 text-red-700 border-red-200",
 };
 
 const emptyLead = (): CrmLead => ({
@@ -57,7 +60,7 @@ const emptyLead = (): CrmLead => ({
   interestedProduct: "",
   estimatedValue: 0,
   source: "Manual Entry",
-  stage: "New",
+  stage: "Raw",
   assignedTo: "Er. Amit Tiwari",
   followUpDate: new Date().toISOString().split("T")[0],
   notes: "",
@@ -72,15 +75,17 @@ export default function CrmPipelineManager({
   const [viewMode, setViewMode] = useState<"table" | "board">("table");
   const [search, setSearch] = useState("");
   const [verticalFilter, setVerticalFilter] = useState<CrmVertical | "all">("all");
-  const [stageFilter, setStageFilter] = useState<CrmStage | "all">("all");
+  const [stageFilter, setStageFilter] = useState<CrmSheetStage | "all">("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<CrmLead>(emptyLead());
+  const [notesLeadId, setNotesLeadId] = useState<string | null>(null);
 
   const filtered = leads.filter((l) => {
     const matchesVertical =
       verticalFilter === "all" || l.vertical === verticalFilter;
-    const matchesStage = stageFilter === "all" || l.stage === stageFilter;
+    const normalized = normalizeCrmStage(l.stage);
+    const matchesStage = stageFilter === "all" || normalized === stageFilter;
     const q = search.toLowerCase();
     const matchesSearch =
       !q ||
@@ -103,7 +108,12 @@ export default function CrmPipelineManager({
     setModalOpen(true);
   };
 
-  const handleStageChange = (id: string, newStage: CrmStage) => {
+  const handleStageChange = (id: string, newStage: CrmSheetStage) => {
+    const target = leads.find((l) => l.id === id);
+    if (newStage === "Deal Close" && target) {
+      onConvertToCustomer({ ...target, stage: "Deal Close" });
+      return;
+    }
     onSaveLeads(
       leads.map((l) => (l.id === id ? { ...l, stage: newStage } : l))
     );
@@ -113,28 +123,78 @@ export default function CrmPipelineManager({
     onSaveLeads(leads.filter((l) => l.id !== id));
   };
 
+  const handleAddNote = (leadId: string, entry: NoteEntry) => {
+    onSaveLeads(
+      leads.map((l) => {
+        if (l.id !== leadId) return l;
+        const existingLogs: NoteEntry[] =
+          l.noteLogs && l.noteLogs.length > 0
+            ? l.noteLogs
+            : l.notes?.trim()
+            ? [{ id: "legacy", text: l.notes.trim(), createdAt: l.createdAt }]
+            : [];
+        return {
+          ...l,
+          notes: entry.text,
+          noteLogs: [entry, ...existingLogs],
+        };
+      })
+    );
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const payload: CrmLead = {
+      ...form,
+      noteLogs:
+        form.noteLogs && form.noteLogs.length > 0
+          ? form.noteLogs
+          : form.notes?.trim()
+          ? [createNoteEntry(form.notes.trim())]
+          : [],
+    };
     if (editingId) {
-      onSaveLeads(leads.map((l) => (l.id === editingId ? form : l)));
+      onSaveLeads(leads.map((l) => (l.id === editingId ? payload : l)));
     } else {
-      onSaveLeads([form, ...leads]);
+      onSaveLeads([payload, ...leads]);
+    }
+    if (payload.stage === "Deal Close" || payload.stage === "Converted") {
+      onConvertToCustomer(payload);
     }
     setModalOpen(false);
   };
 
-  const buildWhatsAppLink = (lead: CrmLead) => {
-    const cleanPhone = lead.phone.replace(/\D/g, "");
-    const target =
-      cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone || "919936992282";
-    const msg = encodeURIComponent(
-      `Namaste ${lead.name},\nThank you for your interest in *${lead.interestedProduct}* with *MK Jantabazar Equipment Pvt. Ltd. (Prigo Energy)*.\nPlease let us know a convenient time for a call or site survey.\nHelpline: +91 9936992282`
-    );
-    return `https://wa.me/${target}?text=${msg}`;
-  };
+  const activeNotesLead = leads.find((l) => l.id === notesLeadId) || null;
 
   return (
     <div className="space-y-6">
+      {/* CRM Vertical Sub-Tabs (1. Solar, 2. RO) */}
+      <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-gray-200 shadow-xs">
+        {[
+          { id: "all", label: `All Leads (${leads.length})` },
+          {
+            id: "Solar",
+            label: `1. Solar (${leads.filter((l) => l.vertical === "Solar").length})`,
+          },
+          {
+            id: "RO & Water",
+            label: `2. RO (${leads.filter((l) => l.vertical === "RO & Water").length})`,
+          },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setVerticalFilter(tab.id as CrmVertical | "all")}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              verticalFilter === tab.id
+                ? "bg-[#0c2340] text-white shadow-sm"
+                : "text-gray-600 hover:bg-slate-100"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Top Bar */}
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-col sm:flex-row gap-3 flex-1 flex-wrap">
@@ -165,7 +225,7 @@ export default function CrmPipelineManager({
 
           <select
             value={stageFilter}
-            onChange={(e) => setStageFilter(e.target.value as CrmStage | "all")}
+            onChange={(e) => setStageFilter(e.target.value as CrmSheetStage | "all")}
             className="px-3 py-2.5 text-xs font-bold bg-slate-50 border border-gray-200 rounded-xl text-gray-700"
           >
             <option value="all">All Stages ({leads.length})</option>
@@ -253,10 +313,19 @@ export default function CrmPipelineManager({
                       <div className="text-xs font-bold text-gray-800 max-w-xs">
                         {lead.interestedProduct}
                       </div>
-                      {lead.notes && (
-                        <div className="text-[11px] text-gray-400 line-clamp-1 max-w-xs">
-                          {lead.notes}
+                      {lead.noteLogs && lead.noteLogs.length > 0 ? (
+                        <div className="text-[11px] text-gray-500 mt-0.5 max-w-xs">
+                          <span className="line-clamp-1">{lead.noteLogs[0].text}</span>
+                          <span className="text-[10px] text-[#005ea6] font-bold">
+                            {formatNoteTimestamp(lead.noteLogs[0].createdAt)}
+                          </span>
                         </div>
+                      ) : (
+                        lead.notes && (
+                          <div className="text-[11px] text-gray-400 line-clamp-1 max-w-xs">
+                            {lead.notes}
+                          </div>
+                        )
                       )}
                     </td>
 
@@ -266,12 +335,12 @@ export default function CrmPipelineManager({
 
                     <td className="py-3.5 px-4">
                       <select
-                        value={lead.stage}
+                        value={normalizeCrmStage(lead.stage)}
                         onChange={(e) =>
-                          handleStageChange(lead.id, e.target.value as CrmStage)
+                          handleStageChange(lead.id, e.target.value as CrmSheetStage)
                         }
                         className={`text-xs font-black px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none ${
-                          STAGE_COLORS[lead.stage]
+                          STAGE_COLORS[normalizeCrmStage(lead.stage)]
                         }`}
                       >
                         {STAGES.map((st) => (
@@ -296,26 +365,21 @@ export default function CrmPipelineManager({
                       <div className="flex items-center justify-end gap-1.5">
                         <a
                           href={`tel:+91${lead.phone.replace(/\D/g, "")}`}
-                          className="p-2 rounded-lg bg-blue-50 text-[#005ea6] hover:bg-blue-100"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#005ea6] hover:bg-blue-100 text-xs font-bold"
                           title="Call Lead"
                         >
                           <Phone className="w-3.5 h-3.5" />
-                        </a>
-                        <a
-                          href={buildWhatsAppLink(lead)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                          title="Send WhatsApp Follow-Up"
-                        >
-                          <Share2 className="w-3.5 h-3.5" />
+                          <span>Call</span>
                         </a>
                         <button
-                          onClick={() => onConvertToCustomer(lead)}
-                          className="p-2 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 cursor-pointer"
-                          title="Convert to Registered Customer"
+                          onClick={() => setNotesLeadId(lead.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold cursor-pointer"
+                          title="Add / View Call Notes"
                         >
-                          <UserCheck className="w-3.5 h-3.5" />
+                          <StickyNote className="w-3.5 h-3.5" />
+                          <span>
+                            Notes ({lead.noteLogs?.length || (lead.notes?.trim() ? 1 : 0)})
+                          </span>
                         </button>
                         <button
                           onClick={() => openEditModal(lead)}
@@ -346,9 +410,11 @@ export default function CrmPipelineManager({
         </div>
       ) : (
         /* KANBAN PIPELINE BOARD VIEW */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {STAGES.map((stage) => {
-            const stageLeads = filtered.filter((l) => l.stage === stage);
+            const stageLeads = filtered.filter(
+              (l) => normalizeCrmStage(l.stage) === stage
+            );
             const stageSum = stageLeads.reduce(
               (sum, l) => sum + (l.estimatedValue || 0),
               0
@@ -404,10 +470,27 @@ export default function CrmPipelineManager({
                         <span className="text-gray-400">{lead.followUpDate}</span>
                       </div>
 
+                      <div className="flex items-center justify-between gap-1.5 pt-1">
+                        <a
+                          href={`tel:+91${lead.phone.replace(/\D/g, "")}`}
+                          className="flex-1 inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-blue-50 text-[#005ea6] text-[10px] font-bold"
+                        >
+                          <Phone className="w-3 h-3" />
+                          <span>Call</span>
+                        </a>
+                        <button
+                          onClick={() => setNotesLeadId(lead.id)}
+                          className="flex-1 inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-amber-50 text-amber-800 text-[10px] font-bold cursor-pointer"
+                        >
+                          <StickyNote className="w-3 h-3" />
+                          <span>Notes</span>
+                        </button>
+                      </div>
+
                       <select
-                        value={lead.stage}
+                        value={normalizeCrmStage(lead.stage)}
                         onChange={(e) =>
-                          handleStageChange(lead.id, e.target.value as CrmStage)
+                          handleStageChange(lead.id, e.target.value as CrmSheetStage)
                         }
                         className="w-full text-[10px] font-bold bg-slate-50 border border-gray-200 rounded-lg px-2 py-1"
                       >
@@ -638,6 +721,23 @@ export default function CrmPipelineManager({
           </div>
         </div>
       )}
+
+      <NotesTimelineModal
+        isOpen={Boolean(activeNotesLead)}
+        title={activeNotesLead?.name || ""}
+        subtitle={
+          activeNotesLead
+            ? `${activeNotesLead.phone} • ${activeNotesLead.interestedProduct}`
+            : ""
+        }
+        noteLogs={activeNotesLead?.noteLogs}
+        legacyNotes={activeNotesLead?.notes}
+        legacyDate={activeNotesLead?.createdAt}
+        onAddNote={(entry) => {
+          if (activeNotesLead) handleAddNote(activeNotesLead.id, entry);
+        }}
+        onClose={() => setNotesLeadId(null)}
+      />
     </div>
   );
 }
